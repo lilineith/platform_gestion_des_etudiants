@@ -1,0 +1,104 @@
+@model GestionScolarite.Models.Filiere
+
+@{
+    // MODIFIÉ : traduction du titre de l'onglet.
+    ViewData["Title"] = Localizer["ProgramDetails"].Value;
+}
+
+@* MODIFIÉ : traduction du titre de la page *@
+<h1>@Localizer["ProgramDetails"]</h1>
+
+<hr />
+
+<div>
+
+    <dl class="row">
+
+        @* Traduction automatique grâce à Filiere.Partial.cs *@
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Nom)
+        </dt>
+
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Nom)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Code)
+        </dt>
+
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Code)
+        </dd>
+
+        @* MODIFIÉ : traduction du nombre d'étudiants *@
+        <dt class="col-sm-3">
+            @Localizer["StudentCount"]
+        </dt>
+
+        <dd class="col-sm-9">
+            @Model.Etudiants.Count
+        </dd>
+
+    </dl>
+
+</div>
+
+@* MODIFIÉ : traduction du titre des étudiants inscrits *@
+<h4>@Localizer["EnrolledStudents"]</h4>
+
+@if (Model.Etudiants.Any())
+{
+    <table class="table table-striped">
+
+        <thead>
+            <tr>
+
+                @* MODIFIÉ : traduction des colonnes *@
+                <th>@Localizer["LastName"]</th>
+                <th>@Localizer["FirstName"]</th>
+                <th>@Localizer["Email"]</th>
+
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @foreach (var etudiant in Model.Etudiants)
+            {
+                <tr>
+                    <td>@etudiant.Nom</td>
+                    <td>@etudiant.Prenom</td>
+                    <td>@etudiant.Email</td>
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+}
+else
+{
+    @* MODIFIÉ : traduction du message d'absence d'étudiants *@
+    <p>@Localizer["NoStudents"]</p>
+}
+
+<div>
+
+    @* MODIFIÉ : traduction des boutons *@
+    <a asp-action="Edit"
+       asp-route-id="@Model.FiliereId"
+       class="btn btn-warning">
+
+        @Localizer["Edit"]
+
+    </a>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+
+        @Localizer["BackToList"]
+
+    </a>
+
+</div>

@@ -1,0 +1,88 @@
+@model GestionScolarite.Models.Etudiant
+
+@{
+    // MODIFIÉ : traduction du titre de l'onglet.
+    ViewData["Title"] = Localizer["DeleteStudent"].Value;
+}
+
+@* MODIFIÉ : traduction du titre de la page *@
+<h1>@Localizer["DeleteStudent"]</h1>
+
+<hr />
+
+@* MODIFIÉ : traduction du message de confirmation *@
+<p class="alert alert-warning">
+    @Localizer["DeleteConfirm"]
+</p>
+
+<dl class="row">
+
+    @* MODIFIÉ : récupérer les traductions depuis les annotations *@
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Nom)
+    </dt>
+
+    <dd class="col-sm-9">
+        @Model.Nom
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Prenom)
+    </dt>
+
+    <dd class="col-sm-9">
+        @Model.Prenom
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Email)
+    </dt>
+
+    <dd class="col-sm-9">
+        @Model.Email
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.DateNaissance)
+    </dt>
+
+    @* MODIFIÉ : adapter la date à la culture sélectionnée *@
+    <dd class="col-sm-9">
+        @(Model.DateNaissance?.ToString("d")
+            ?? Localizer["NotProvided"].Value)
+    </dd>
+
+    @* AJOUTÉ : afficher le téléphone avec traduction *@
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Telephone)
+    </dt>
+
+    <dd class="col-sm-9">
+        @(Model.Telephone ?? Localizer["NotProvided"].Value)
+    </dd>
+
+    @* MODIFIÉ : traduire le libellé de la filière *@
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Filiere)
+    </dt>
+
+    <dd class="col-sm-9">
+        @Model.Filiere.Nom
+    </dd>
+
+</dl>
+
+<form asp-action="Delete"
+      asp-route-id="@Model.EtudiantId"
+      method="post">
+
+    @* MODIFIÉ : traduction des boutons *@
+    <button type="submit" class="btn btn-danger">
+        @Localizer["ConfirmDelete"]
+    </button>
+
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        @Localizer["Cancel"]
+    </a>
+
+</form>

@@ -1,0 +1,101 @@
+@model IEnumerable<GestionScolarite.Models.Etudiant>
+
+@{
+    // MODIFIÉ : traduction du titre de l'onglet du navigateur.
+    ViewData["Title"] = Localizer["StudentList"].Value;
+}
+
+@* MODIFIÉ : traduction du titre de la page *@
+<h1>@Localizer["StudentList"]</h1>
+
+<p>
+    @* MODIFIÉ : traduction du bouton Ajouter *@
+    <a asp-action="Create">
+        @Localizer["CreateStudent"]
+    </a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Nom)
+            </th>
+
+            <th>
+                @Html.DisplayNameFor(model => model.Prenom)
+            </th>
+
+            <th>
+                @Html.DisplayNameFor(model => model.Email)
+            </th>
+
+            <th>
+                @Html.DisplayNameFor(model => model.DateNaissance)
+            </th>
+
+            @* MODIFIÉ : récupérer la traduction depuis Etudiant.Partial.cs *@
+            <th>
+                @Html.DisplayNameFor(model => model.Telephone)
+            </th>
+
+            <th>
+                @Html.DisplayNameFor(model => model.Filiere)
+            </th>
+
+            @* AJOUTÉ : traduction du titre de la colonne Actions *@
+            <th>
+                @Localizer["Actions"]
+            </th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(model => item.Nom)
+                </td>
+
+                <td>
+                    @Html.DisplayFor(model => item.Prenom)
+                </td>
+
+                <td>
+                    @Html.DisplayFor(model => item.Email)
+                </td>
+
+                <td>
+                    @Html.DisplayFor(model => item.DateNaissance)
+                </td>
+
+                <td>
+                    @Html.DisplayFor(model => item.Telephone)
+                </td>
+
+                <td>
+                    @Html.DisplayFor(model => item.Filiere.Nom)
+                </td>
+
+                @* MODIFIÉ : traduction des boutons d'action *@
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@item.EtudiantId">
+                        @Localizer["Edit"]
+                    </a> |
+
+                    <a asp-action="Details"
+                       asp-route-id="@item.EtudiantId">
+                        @Localizer["Details"]
+                    </a> |
+
+                    <a asp-action="Delete"
+                       asp-route-id="@item.EtudiantId">
+                        @Localizer["Delete"]
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

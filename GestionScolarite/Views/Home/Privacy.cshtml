@@ -1,0 +1,23 @@
+﻿@{
+    // MODIFIÉ : traduction du titre de l'onglet.
+    ViewData["Title"] = Localizer["PrivacyPolicy"].Value;
+}
+
+@* MODIFIÉ : traduction du titre de la page *@
+<h1>@Localizer["PrivacyPolicy"]</h1>
+
+<hr />
+
+@* MODIFIÉ : traduction du contenu *@
+<p>
+    @Localizer["PrivacyDescription"]
+</p>
+
+@* AJOUTÉ : bouton de retour à l'accueil *@
+<a asp-controller="Home"
+   asp-action="Index"
+   class="btn btn-primary">
+
+    @Localizer["Home"]
+
+</a>

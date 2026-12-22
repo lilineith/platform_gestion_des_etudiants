@@ -1,0 +1,129 @@
+@model GestionScolarite.Models.Etudiant
+
+@{
+    // MODIFIÉ : traduction du titre de l'onglet.
+    ViewData["Title"] = Localizer["CreateStudent"].Value;
+}
+
+@* MODIFIÉ : traduction du titre de la page *@
+<h1>@Localizer["CreateStudent"]</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            @* Les labels utilisent les annotations de Etudiant.Partial.cs *@
+            <div class="mb-3">
+
+                <label asp-for="Nom"
+                       class="form-label"></label>
+
+                <input asp-for="Nom"
+                       class="form-control" />
+
+                <span asp-validation-for="Nom"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="Prenom"
+                       class="form-label"></label>
+
+                <input asp-for="Prenom"
+                       class="form-control" />
+
+                <span asp-validation-for="Prenom"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="Email"
+                       class="form-label"></label>
+
+                <input asp-for="Email"
+                       type="email"
+                       class="form-control" />
+
+                <span asp-validation-for="Email"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="DateNaissance"
+                       class="form-label"></label>
+
+                <input asp-for="DateNaissance"
+                       type="date"
+                       asp-format="{0:yyyy-MM-dd}"
+                       class="form-control" />
+
+                <span asp-validation-for="DateNaissance"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="Telephone"
+                       class="form-label"></label>
+
+                <input asp-for="Telephone"
+                       type="tel"
+                       class="form-control" />
+
+                <span asp-validation-for="Telephone"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="FiliereId"
+                       class="form-label"></label>
+
+                <select asp-for="FiliereId"
+                        asp-items="ViewBag.FiliereId"
+                        class="form-select">
+
+                    @* MODIFIÉ : traduction du texte de sélection *@
+                    <option value="">
+                        -- @Localizer["SelectProgram"] --
+                    </option>
+
+                </select>
+
+                <span asp-validation-for="FiliereId"
+                      class="text-danger"></span>
+
+            </div>
+
+            @* MODIFIÉ : traduction du bouton de création *@
+            <button type="submit" class="btn btn-primary">
+                @Localizer["Create"]
+            </button>
+
+            @* MODIFIÉ : traduction du lien de retour *@
+            <a asp-action="Index" class="btn btn-link">
+                @Localizer["BackToList"]
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,83 @@
+@model GestionScolarite.Models.Etudiant
+
+@{
+    // MODIFIÉ : traduction du titre de l'onglet.
+    ViewData["Title"] = Localizer["StudentDetails"].Value;
+}
+
+@* MODIFIÉ : traduction du titre de la page *@
+<h1>@Localizer["StudentDetails"]</h1>
+
+<hr />
+
+<dl class="row">
+
+    @* MODIFIÉ : récupérer les traductions depuis les annotations *@
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Nom)
+    </dt>
+
+    <dd class="col-sm-9">
+        @Model.Nom
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Prenom)
+    </dt>
+
+    <dd class="col-sm-9">
+        @Model.Prenom
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Email)
+    </dt>
+
+    <dd class="col-sm-9">
+        @Model.Email
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.DateNaissance)
+    </dt>
+
+    @* MODIFIÉ : adapter le format de la date à la langue
+       et traduire le message si la date est absente *@
+    <dd class="col-sm-9">
+        @(Model.DateNaissance?.ToString("d")
+            ?? Localizer["NotProvided"].Value)
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Telephone)
+    </dt>
+
+    @* MODIFIÉ : traduction du texte si le téléphone est absent *@
+    <dd class="col-sm-9">
+        @(Model.Telephone ?? Localizer["NotProvided"].Value)
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Filiere)
+    </dt>
+
+    <dd class="col-sm-9">
+        @Model.Filiere.Nom
+    </dd>
+
+</dl>
+
+@* MODIFIÉ : traduction des boutons *@
+<a asp-action="Edit"
+   asp-route-id="@Model.EtudiantId"
+   class="btn btn-primary">
+
+    @Localizer["Edit"]
+
+</a>
+
+<a asp-action="Index" class="btn btn-link">
+
+    @Localizer["BackToList"]
+
+</a>

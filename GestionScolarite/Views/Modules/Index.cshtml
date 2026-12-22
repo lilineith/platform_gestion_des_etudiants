@@ -1,0 +1,107 @@
+@model IEnumerable<GestionScolarite.Models.Module>
+
+@{
+    // MODIFIÉ : traduction du titre de l'onglet.
+    ViewData["Title"] = Localizer["ModuleList"].Value;
+}
+
+@* MODIFIÉ : traduction du titre de la page *@
+<h1>@Localizer["ModuleList"]</h1>
+
+<hr />
+
+<p>
+    @* MODIFIÉ : traduction du bouton Ajouter *@
+    <a asp-action="Create" class="btn btn-primary">
+
+        @Localizer["CreateModule"]
+
+    </a>
+</p>
+
+<div class="table-responsive">
+
+    <table class="table table-striped align-middle">
+
+        <thead>
+            <tr>
+
+                @* MODIFIÉ : traduction grâce à Module.Partial.cs *@
+                <th scope="col">
+                    @Html.DisplayNameFor(model => model.Intitule)
+                </th>
+
+                <th scope="col">
+                    @Html.DisplayNameFor(model => model.Coefficient)
+                </th>
+
+                <th scope="col">
+                    @Html.DisplayNameFor(model => model.Filiere)
+                </th>
+
+                <th scope="col">
+                    @Localizer["Actions"]
+                </th>
+
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @foreach (var item in Model)
+            {
+                <tr>
+
+                    <td>@item.Intitule</td>
+
+                    <td>@item.Coefficient</td>
+
+                    <td>@item.Filiere.Nom</td>
+
+                    @* MODIFIÉ : traduction des boutons d'action *@
+                    <td>
+
+                        <a asp-action="Edit"
+                           asp-route-id="@item.ModuleId"
+                           class="btn btn-sm btn-warning">
+
+                            @Localizer["Edit"]
+
+                        </a>
+
+                        <a asp-action="Details"
+                           asp-route-id="@item.ModuleId"
+                           class="btn btn-sm btn-info">
+
+                            @Localizer["Details"]
+
+                        </a>
+
+                        <a asp-action="Delete"
+                           asp-route-id="@item.ModuleId"
+                           class="btn btn-sm btn-danger">
+
+                            @Localizer["Delete"]
+
+                        </a>
+
+                    </td>
+
+                </tr>
+            }
+
+            @* MODIFIÉ : traduction du message si la liste est vide *@
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="4">
+                        @Localizer["NoModules"]
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+
+</div>

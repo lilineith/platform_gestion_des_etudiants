@@ -1,0 +1,47 @@
+﻿@{
+    // MODIFIÉ : traduction du titre de l'onglet.
+    ViewData["Title"] = Localizer["Home"].Value;
+}
+
+<div class="text-center">
+
+    @* MODIFIÉ : traduction du message de bienvenue *@
+    <h1 class="display-4">
+        @Localizer["Welcome"]
+    </h1>
+
+    @* MODIFIÉ : description de l'application *@
+    <p class="lead">
+        @Localizer["HomeDescription"]
+    </p>
+
+    @* AJOUTÉ : accès rapide aux fonctionnalités *@
+    <div class="mt-4">
+
+        <a asp-controller="Etudiants"
+           asp-action="Index"
+           class="btn btn-primary">
+
+            @Localizer["Students"]
+
+        </a>
+
+        <a asp-controller="Filieres"
+           asp-action="Index"
+           class="btn btn-success">
+
+            @Localizer["Programs"]
+
+        </a>
+
+        <a asp-controller="Modules"
+           asp-action="Index"
+           class="btn btn-info">
+
+            @Localizer["Modules"]
+
+        </a>
+
+    </div>
+
+</div>

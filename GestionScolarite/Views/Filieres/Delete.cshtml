@@ -1,0 +1,103 @@
+@model GestionScolarite.Models.Filiere
+
+@{
+    // MODIFIÉ : traduction du titre de l'onglet.
+    ViewData["Title"] = Localizer["DeleteProgram"].Value;
+}
+
+@* MODIFIÉ : traduction du titre *@
+<h1>@Localizer["DeleteProgram"]</h1>
+
+<hr />
+
+@* MODIFIÉ : traduction du message de protection des étudiants *@
+@if (Model.Etudiants.Any())
+{
+    <div class="alert alert-danger">
+        @Localizer["ProgramHasStudents"]
+    </div>
+}
+
+@* AJOUTÉ : empêcher la suppression si des modules existent *@
+@if (Model.Modules.Any())
+{
+    <div class="alert alert-danger">
+        @Localizer["ProgramHasModules"]
+    </div>
+}
+
+@* Afficher la confirmation uniquement si la filière est vide *@
+@if (!Model.Etudiants.Any() && !Model.Modules.Any())
+{
+    <div class="alert alert-warning">
+        @Localizer["DeleteConfirm"]
+    </div>
+}
+
+<div>
+
+    <dl class="row">
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Nom)
+        </dt>
+
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Nom)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Code)
+        </dt>
+
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Code)
+        </dd>
+
+        @* MODIFIÉ : traduction du nombre d'étudiants *@
+        <dt class="col-sm-3">
+            @Localizer["StudentCount"]
+        </dt>
+
+        <dd class="col-sm-9">
+            @Model.Etudiants.Count
+        </dd>
+
+        @* AJOUTÉ : afficher le nombre de modules *@
+        <dt class="col-sm-3">
+            @Localizer["Modules"]
+        </dt>
+
+        <dd class="col-sm-9">
+            @Model.Modules.Count
+        </dd>
+
+    </dl>
+
+    <form asp-action="Delete"
+          asp-route-id="@Model.FiliereId"
+          method="post">
+
+        <input type="hidden" asp-for="FiliereId" />
+
+        @* MODIFIÉ : vérifier les étudiants et les modules *@
+        @if (!Model.Etudiants.Any() && !Model.Modules.Any())
+        {
+            <button type="submit"
+                    class="btn btn-danger">
+
+                @Localizer["Delete"]
+
+            </button>
+        }
+
+        <a asp-action="Index"
+           class="btn btn-secondary">
+
+            @Localizer["BackToList"]
+
+        </a>
+
+    </form>
+
+</div>

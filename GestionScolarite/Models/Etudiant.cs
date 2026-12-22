@@ -1,0 +1,35 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
+
+namespace GestionScolarite.Models;
+
+[Table("Etudiant")]
+[Index("Email", Name = "UQ__Etudiant__A9D10534F38CF5E2", IsUnique = true)]
+public partial class Etudiant
+{
+    [Key]
+    public int EtudiantId { get; set; }
+
+    [StringLength(50)]
+    public string Nom { get; set; } = null!;
+
+    [StringLength(50)]
+    public string Prenom { get; set; } = null!;
+
+    [StringLength(100)]
+    public string Email { get; set; } = null!;
+
+    public DateOnly? DateNaissance { get; set; }
+
+    public int FiliereId { get; set; }
+
+    [StringLength(20)]
+    public string? Telephone { get; set; }
+
+    [ForeignKey("FiliereId")]
+    [InverseProperty("Etudiants")]
+    public virtual Filiere Filiere { get; set; } = null!;
+}

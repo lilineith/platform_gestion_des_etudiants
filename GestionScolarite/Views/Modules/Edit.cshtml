@@ -1,0 +1,48 @@
+@model GestionScolarite.Models.Module
+@{
+    ViewData["Title"] = Localizer["EditModule"].Value;
+}
+<h1 class="mb-4">@Localizer["EditModule"]</h1>
+<form class="col-md-6" method="post" asp-action="Edit" asp-route-id="@Model.ModuleId">
+    <input type="hidden" asp-for="ModuleId" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label class="form-label" asp-for="Intitule">@Localizer["ModuleTitle"]</label>
+        <input class="form-control" asp-for="Intitule" type="text" />
+        <span class="text-danger" asp-validation-for="Intitule"></span>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" asp-for="Coefficient">@Localizer["Coefficient"]</label>
+        <input class="form-control" asp-for="Coefficient" inputmode="decimal" type="text" data-val="false" />
+        <span class="text-danger" asp-validation-for="Coefficient"></span>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" asp-for="FiliereId">@Localizer["Program"]</label>
+        <select class="form-select" asp-for="FiliereId" asp-items="ViewBag.FiliereId" required><option value="">@Localizer["SelectProgram"]</option></select>
+        <span class="text-danger" asp-validation-for="FiliereId"></span>
+    </div>
+    @* Les traductions sont facultatives. Un champ vidé rétablit le texte de base. *@
+    <fieldset class="border rounded p-3 mb-3">
+        <legend class="float-none w-auto px-2 fs-6">@Localizer["Language"]</legend>
+        <div class="mb-2">
+            <label for="trad_fr-FR" lang="fr-FR" class="form-label">Français</label>
+            <input name="trad_fr-FR" id="trad_fr-FR" lang="fr-FR" dir="auto"
+                   class="form-control" maxlength="100" value="@(ViewData["trad_fr-FR"])" />
+        </div>
+        <div class="mb-2">
+            <label for="trad_en-US" lang="en-US" class="form-label">English</label>
+            <input name="trad_en-US" id="trad_en-US" lang="en-US" dir="auto"
+                   class="form-control" maxlength="100" value="@(ViewData["trad_en-US"])" />
+        </div>
+        <div class="mb-2">
+            <label for="trad_ar-MA" lang="ar-MA" class="form-label">العربية</label>
+            <input name="trad_ar-MA" id="trad_ar-MA" lang="ar-MA" dir="auto"
+                   class="form-control" maxlength="100" value="@(ViewData["trad_ar-MA"])" />
+        </div>
+    </fieldset>
+    <button class="btn btn-primary" type="submit">@Localizer["Save"]</button>
+    <a class="btn btn-sm btn-outline-primary" asp-action="Index">@Localizer["Cancel"]</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

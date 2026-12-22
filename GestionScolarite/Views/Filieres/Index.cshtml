@@ -1,0 +1,115 @@
+@model IEnumerable<GestionScolarite.Models.Filiere>
+
+@{
+    // MODIFIÉ : traduction du titre de l'onglet.
+    ViewData["Title"] = Localizer["ProgramList"].Value;
+}
+
+@* MODIFIÉ : traduction du titre de la page *@
+<h1>@Localizer["ProgramList"]</h1>
+
+@* Message d'erreur déjà traduit dans FilieresController *@
+@if (TempData["Erreur"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Erreur"]
+    </div>
+}
+
+@* Message de succès déjà traduit dans FilieresController *@
+@if (TempData["Succes"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Succes"]
+    </div>
+}
+
+<p>
+    @* MODIFIÉ : traduction du bouton Ajouter *@
+    <a asp-action="Create" class="btn btn-primary">
+
+        @Localizer["CreateProgram"]
+
+    </a>
+</p>
+
+<table class="table table-striped">
+
+    <thead>
+        <tr>
+
+            @* Traduction automatique grâce à Filiere.Partial.cs *@
+            <th>
+                @Html.DisplayNameFor(model => model.Nom)
+            </th>
+
+            <th>
+                @Html.DisplayNameFor(model => model.Code)
+            </th>
+
+            @* MODIFIÉ : traduction du nombre d'étudiants *@
+            <th>
+                @Localizer["StudentCount"]
+            </th>
+
+            @* MODIFIÉ : traduction de la colonne Actions *@
+            <th>
+                @Localizer["Actions"]
+            </th>
+
+        </tr>
+    </thead>
+
+    <tbody>
+
+        @foreach (var item in Model)
+        {
+            <tr>
+
+                <td>
+                    @Html.DisplayFor(model => item.Nom)
+                </td>
+
+                <td>
+                    @Html.DisplayFor(model => item.Code)
+                </td>
+
+                <td>
+                    @item.Etudiants.Count
+                </td>
+
+                @* MODIFIÉ : traduction des boutons d'action *@
+                <td>
+
+                    <a asp-action="Edit"
+                       asp-route-id="@item.FiliereId"
+                       class="btn btn-warning btn-sm">
+
+                        @Localizer["Edit"]
+
+                    </a>
+
+                    <a asp-action="Details"
+                       asp-route-id="@item.FiliereId"
+                       class="btn btn-info btn-sm">
+
+                        @Localizer["Details"]
+
+                    </a>
+
+                    <a asp-action="Delete"
+                       asp-route-id="@item.FiliereId"
+                       class="btn btn-danger btn-sm">
+
+                        @Localizer["Delete"]
+
+                    </a>
+
+                </td>
+
+            </tr>
+        }
+
+    </tbody>
+
+</table>

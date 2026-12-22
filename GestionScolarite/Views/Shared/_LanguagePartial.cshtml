@@ -1,0 +1,47 @@
+﻿@using System.Globalization
+
+@{
+    // Récupérer la langue actuelle.
+    var currentCulture = CultureInfo.CurrentUICulture.Name;
+
+    // Récupérer l'adresse de la page actuelle.
+    var returnUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
+}
+
+<form id="languageForm"
+      asp-controller="Language"
+      asp-action="SetLanguage"
+      method="post"
+      class="d-flex align-items-center gap-2">
+
+    <input type="hidden"
+           name="returnUrl"
+           value="@returnUrl" />
+
+    <label for="culture">
+        @Localizer["Language"]
+    </label>
+
+    @* MODIFIÉ : suppression du onchange *@
+    <select id="culture"
+            name="culture"
+            class="form-select form-select-sm">
+
+        <option value="fr-FR"
+                selected="@(currentCulture == "fr-FR")">
+            Français
+        </option>
+
+        <option value="en-US"
+                selected="@(currentCulture == "en-US")">
+            English
+        </option>
+
+        <option value="ar-MA"
+                selected="@(currentCulture == "ar-MA")">
+            العربية
+        </option>
+
+    </select>
+
+</form>

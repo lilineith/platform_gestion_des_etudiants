@@ -1,0 +1,196 @@
+﻿@using System.Globalization
+
+@{
+    // Récupérer la langue actuellement sélectionnée.
+    var currentCulture = CultureInfo.CurrentUICulture.Name;
+
+    // SUPPRIMÉ : returnUrl est maintenant géré
+    // dans _LanguagePartial.cshtml.
+}
+
+<!DOCTYPE html>
+
+@* Adapter automatiquement le sens d'écriture selon la langue *@
+<html lang="@currentCulture"
+      dir="@(CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft
+          ? "rtl" : "ltr")">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - GestionScolarite</title>
+
+    <script type="importmap"></script>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/GestionScolarite.styles.css"
+          asp-append-version="true" />
+
+</head>
+
+<body>
+
+    <header>
+
+        <nav class="navbar navbar-expand-sm navbar-light
+            bg-white border-bottom box-shadow mb-3">
+
+            <div class="container-fluid">
+
+                @* Nom de l'application *@
+                <a class="navbar-brand"
+                   asp-area=""
+                   asp-controller="Home"
+                   asp-action="Index">
+                    GestionScolarite
+                </a>
+
+                @* Menu responsive *@
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#navbarSupportedContent"
+                        aria-controls="navbarSupportedContent"
+                        aria-expanded="false"
+                        aria-label="Menu">
+
+                    <span class="navbar-toggler-icon"></span>
+
+                </button>
+
+                <div class="navbar-collapse collapse
+                    d-sm-inline-flex justify-content-between"
+                     id="navbarSupportedContent">
+
+                    <ul class="navbar-nav flex-grow-1">
+
+                        @* Traduction du menu Accueil *@
+                        <li class="nav-item">
+                            <a class="nav-link text-dark"
+                               asp-area=""
+                               asp-controller="Home"
+                               asp-action="Index">
+
+                                @Localizer["Home"]
+
+                            </a>
+                        </li>
+
+                        @* Traduction du menu Confidentialité *@
+                        <li class="nav-item">
+                            <a class="nav-link text-dark"
+                               asp-area=""
+                               asp-controller="Home"
+                               asp-action="Privacy">
+
+                                @Localizer["Privacy"]
+
+                            </a>
+                        </li>
+
+                        @* Traduction du menu Étudiants *@
+                        <li class="nav-item">
+                            <a class="nav-link text-dark"
+                               asp-area=""
+                               asp-controller="Etudiants"
+                               asp-action="Index">
+
+                                @Localizer["Students"]
+
+                            </a>
+                        </li>
+
+                        @* Traduction du menu Filières *@
+                        <li class="nav-item">
+                            <a class="nav-link text-dark"
+                               asp-area=""
+                               asp-controller="Filieres"
+                               asp-action="Index">
+
+                                @Localizer["Programs"]
+
+                            </a>
+                        </li>
+
+                        @* Traduction du menu Modules *@
+                        <li class="nav-item">
+                            <a class="nav-link text-dark"
+                               asp-area=""
+                               asp-controller="Modules"
+                               asp-action="Index">
+
+                                @Localizer["Modules"]
+
+                            </a>
+                        </li>
+
+                    </ul>
+
+                    @* MODIFIÉ : remplacer le formulaire complet
+                       par un appel à la vue partielle *@
+
+                    <partial name="_LanguagePartial" />
+
+                </div>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+    @* Contenu dynamique des différentes vues *@
+    <div class="container">
+
+        <main role="main" class="pb-3">
+
+            @RenderBody()
+
+        </main>
+
+    </div>
+
+    @* Traduction du pied de page *@
+    <footer class="border-top footer text-muted">
+
+        <div class="container">
+
+            &copy; @DateTime.Now.Year - GestionScolarite -
+
+            <a asp-area=""
+               asp-controller="Home"
+               asp-action="Privacy">
+
+                @Localizer["Privacy"]
+
+            </a>
+
+        </div>
+
+    </footer>
+
+    @* Chargement des bibliothèques JavaScript *@
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true">
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

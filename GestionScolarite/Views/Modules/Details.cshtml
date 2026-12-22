@@ -1,0 +1,56 @@
+@model GestionScolarite.Models.Module
+
+@{
+    // MODIFIÉ : traduction du titre de l'onglet.
+    ViewData["Title"] = Localizer["ModuleDetails"].Value;
+}
+
+@* MODIFIÉ : traduction du titre de la page *@
+<h1>@Localizer["ModuleDetails"]</h1>
+
+<hr />
+
+<dl class="row">
+
+    @* MODIFIÉ : récupérer les traductions depuis Module.Partial.cs *@
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Intitule)
+    </dt>
+
+    <dd class="col-sm-9">
+        @Model.Intitule
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Coefficient)
+    </dt>
+
+    <dd class="col-sm-9">
+        @Model.Coefficient
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Filiere)
+    </dt>
+
+    <dd class="col-sm-9">
+        @Model.Filiere.Nom
+    </dd>
+
+</dl>
+
+@* MODIFIÉ : traduction du bouton Modifier *@
+<a asp-action="Edit"
+   asp-route-id="@Model.ModuleId"
+   class="btn btn-primary">
+
+    @Localizer["Edit"]
+
+</a>
+
+@* MODIFIÉ : traduction du bouton Retour *@
+<a asp-action="Index" class="btn btn-secondary">
+
+    @Localizer["BackToList"]
+
+</a>

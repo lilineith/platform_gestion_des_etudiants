@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Home" xml:space="preserve">
+    <value>الرئيسية</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>الخصوصية</value>
+  </data>
+  <data name="Students" xml:space="preserve">
+    <value>الطلاب</value>
+  </data>
+  <data name="Programs" xml:space="preserve">
+    <value>الشعب</value>
+  </data>
+  <data name="Modules" xml:space="preserve">
+    <value>الوحدات</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>اللغة</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>إضافة</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>التفاصيل</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="BackToList" xml:space="preserve">
+    <value>العودة إلى القائمة</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>الإجراءات</value>
+  </data>
+  <data name="LastName" xml:space="preserve">
+    <value>النسب</value>
+  </data>
+  <data name="FirstName" xml:space="preserve">
+    <value>الاسم الشخصي</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+  <data name="BirthDate" xml:space="preserve">
+    <value>تاريخ الميلاد</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>الهاتف</value>
+  </data>
+  <data name="Program" xml:space="preserve">
+    <value>الشعبة</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>الرمز</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>عنوان الوحدة</value>
+  </data>
+  <data name="Coefficient" xml:space="preserve">
+    <value>المعامل</value>
+  </data>
+  <data name="StudentList" xml:space="preserve">
+    <value>قائمة الطلاب</value>
+  </data>
+  <data name="ProgramList" xml:space="preserve">
+    <value>قائمة الشعب</value>
+  </data>
+  <data name="ModuleList" xml:space="preserve">
+    <value>قائمة الوحدات</value>
+  </data>
+  <data name="InvalidEmail" xml:space="preserve">
+    <value>البريد الإلكتروني غير صالح.</value>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>هل تريد تأكيد الحذف؟</value>
+  </data>
+  <data name="SelectProgram" xml:space="preserve">
+    <value>اختر شعبة</value>
+  </data>
+  <data name="CreateStudent" xml:space="preserve">
+    <value>إضافة طالب</value>
+  </data>
+  <data name="EditStudent" xml:space="preserve">
+    <value>تعديل بيانات الطالب</value>
+  </data>
+  <data name="StudentDetails" xml:space="preserve">
+    <value>تفاصيل الطالب</value>
+  </data>
+  <data name="DeleteStudent" xml:space="preserve">
+    <value>حذف طالب</value>
+  </data>
+  <data name="CreateProgram" xml:space="preserve">
+    <value>إضافة شعبة</value>
+  </data>
+  <data name="EditProgram" xml:space="preserve">
+    <value>تعديل الشعبة</value>
+  </data>
+  <data name="ProgramDetails" xml:space="preserve">
+    <value>تفاصيل الشعبة</value>
+  </data>
+  <data name="DeleteProgram" xml:space="preserve">
+    <value>حذف شعبة</value>
+  </data>
+  <data name="CreateModule" xml:space="preserve">
+    <value>إضافة وحدة</value>
+  </data>
+  <data name="EditModule" xml:space="preserve">
+    <value>تعديل الوحدة</value>
+  </data>
+  <data name="ModuleDetails" xml:space="preserve">
+    <value>تفاصيل الوحدة</value>
+  </data>
+  <data name="DeleteModule" xml:space="preserve">
+    <value>حذف وحدة</value>
+  </data>
+  <data name="StudentCount" xml:space="preserve">
+    <value>عدد الطلاب</value>
+  </data>
+  <data name="EnrolledStudents" xml:space="preserve">
+    <value>الطلاب المسجلون</value>
+  </data>
+  <data name="NoStudents" xml:space="preserve">
+    <value>لا يوجد طلاب مسجلون في هذه الشعبة.</value>
+  </data>
+  <data name="NoModules" xml:space="preserve">
+    <value>لا توجد وحدات مسجلة.</value>
+  </data>
+  <data name="NotProvided" xml:space="preserve">
+    <value>غير محدد</value>
+  </data>
+  <data name="ConfirmDelete" xml:space="preserve">
+    <value>تأكيد الحذف</value>
+  </data>
+  <data name="ProgramHasStudents" xml:space="preserve">
+    <value>لا يمكن حذف هذه الشعبة لوجود طلاب مسجلين فيها.</value>
+  </data>
+  <data name="ProgramHasModules" xml:space="preserve">
+    <value>لا يمكن حذف هذه الشعبة لأنها تضم وحدات.</value>
+  </data>
+  <data name="ProgramDeleted" xml:space="preserve">
+    <value>تم حذف الشعبة بنجاح.</value>
+  </data>
+  <data name="Required" xml:space="preserve">
+    <value>هذا الحقل مطلوب.</value>
+  </data>
+  <data name="DuplicateEmail" xml:space="preserve">
+    <value>هذا البريد الإلكتروني مستخدم بالفعل.</value>
+  </data>
+  <data name="InvalidNumber" xml:space="preserve">
+    <value>أدخل عددًا صحيحًا أو عشريًا صالحًا.</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>خطأ</value>
+  </data>
+  <data name="Welcome" xml:space="preserve">
+    <value>
+مرحباً بكم في نظام إدارة الشؤون الدراسية</value>
+  </data>
+  <data name="HomeDescription" xml:space="preserve">
+    <value>قم بإدارة الطلاب والشعب والوحدات الدراسية بسهولة من خلال تطبيق واحد.</value>
+  </data>
+  <data name="PrivacyPolicy" xml:space="preserve">
+    <value>سياسة الخصوصية</value>
+  </data>
+  <data name="PrivacyDescription" xml:space="preserve">
+    <value>ستخدم هذا التطبيق البيانات الشخصية لتدبير الشؤون الدراسية المتعلقة بالطلاب والشعب والوحدات الدراسية.</value>
+  </data>
+</root>

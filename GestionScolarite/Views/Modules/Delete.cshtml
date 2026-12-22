@@ -1,0 +1,60 @@
+@model GestionScolarite.Models.Module
+
+@{
+    // MODIFIÉ : traduction du titre de l'onglet.
+    ViewData["Title"] = Localizer["DeleteModule"].Value;
+}
+
+@* MODIFIÉ : traduction du titre *@
+<h1>@Localizer["DeleteModule"]</h1>
+
+<hr />
+
+@* MODIFIÉ : traduction du message de confirmation *@
+<p class="alert alert-warning">
+    @Localizer["DeleteConfirm"]
+</p>
+
+<dl class="row">
+
+    @* MODIFIÉ : traduction automatique grâce aux annotations *@
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Intitule)
+    </dt>
+
+    <dd class="col-sm-9">
+        @Model.Intitule
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Coefficient)
+    </dt>
+
+    <dd class="col-sm-9">
+        @Model.Coefficient
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Filiere)
+    </dt>
+
+    <dd class="col-sm-9">
+        @Model.Filiere.Nom
+    </dd>
+
+</dl>
+
+<form asp-action="Delete"
+      asp-route-id="@Model.ModuleId"
+      method="post">
+
+    @* MODIFIÉ : traduction des boutons *@
+    <button type="submit" class="btn btn-danger">
+        @Localizer["ConfirmDelete"]
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        @Localizer["Cancel"]
+    </a>
+
+</form>
