@@ -1,0 +1,61 @@
+@model IEnumerable<GestionScolarite.Models.InscriptionModule>
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.InscriptionsController> T
+@{
+    ViewData["Title"] = T["Index"].Value;
+}
+<h1 class="mb-4">@ViewData["Title"]</h1>
+@if (TempData["InscriptionAlerte"] is string alerte)
+{
+    <div class="alert alert-warning">@alerte</div>
+}
+@if (TempData["Total"] is int total)
+{
+    <div class="alert alert-success">@T["Added", total]</div>
+}
+<form asp-action="Synchroniser" method="post" class="mb-3">
+    <p>@T["Explain", GestionScolarite.Services.InscriptionService.Annee]</p>
+    <button class="btn btn-primary" type="submit">@T["Sync"]</button>
+</form>
+<a asp-action="Create" class="btn btn-primary mb-3">@T["Create"]</a>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th scope="col">@T["Student"]</th>
+                <th scope="col">@T["Program"]</th>
+                <th scope="col">@T["Module"]</th>
+                <th scope="col">@T["Year"]</th>
+                <th scope="col">@T["Date"]</th>
+                <th scope="col">@T["Grade"]</th>
+                <th scope="col">@T["Status"]</th>
+                <th scope="col">@T["Actions"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var i in Model)
+            {
+                <tr>
+                    <td>@i.Etudiant.Nom @i.Etudiant.Prenom</td>
+                    <td>@i.Module.Filiere.Nom</td>
+                    <td>@i.Module.Intitule</td>
+                    <td><bdi>@i.AnneeUniversitaire</bdi></td>
+                    <td>@i.DateInscription.ToString("d")</td>
+                    <td>@(i.Note?.ToString("0.##") ?? "—")</td>
+                    <td>@T[i.Statut]</td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@i.InscriptionId" class="btn btn-sm btn-info">@T["Details"]</a>
+                        <a asp-action="Edit" asp-route-id="@i.InscriptionId" class="btn btn-sm btn-warning">@T["Edit"]</a>
+                        @if (i.Note == null && i.Statut == "Inscrit" && i.AnneeUniversitaire != GestionScolarite.Services.InscriptionService.Annee)
+                        {
+                            <a asp-action="Delete" asp-route-id="@i.InscriptionId" class="btn btn-sm btn-danger">@T["Delete"]</a>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr><td colspan="8">@T["Empty"]</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

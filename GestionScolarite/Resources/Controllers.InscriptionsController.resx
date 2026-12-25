@@ -1,0 +1,120 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Index">
+    <value>Inscriptions</value>
+  </data>
+  <data name="Create">
+    <value>Ajouter une inscription</value>
+  </data>
+  <data name="Edit">
+    <value>Modifier</value>
+  </data>
+  <data name="Delete">
+    <value>Supprimer</value>
+  </data>
+  <data name="Details">
+    <value>Détails</value>
+  </data>
+  <data name="Confirm">
+    <value>Supprimer définitivement cette inscription ?</value>
+  </data>
+  <data name="Save">
+    <value>Enregistrer</value>
+  </data>
+  <data name="Back">
+    <value>Retour à la liste</value>
+  </data>
+  <data name="Student">
+    <value>Étudiant</value>
+  </data>
+  <data name="Program">
+    <value>Filière</value>
+  </data>
+  <data name="Module">
+    <value>Module</value>
+  </data>
+  <data name="Year">
+    <value>Année universitaire</value>
+  </data>
+  <data name="Date">
+    <value>Date d’inscription</value>
+  </data>
+  <data name="Grade">
+    <value>Note sur 20</value>
+  </data>
+  <data name="Status">
+    <value>Statut</value>
+  </data>
+  <data name="Actions">
+    <value>Actions</value>
+  </data>
+  <data name="Inscrit">
+    <value>Inscrit</value>
+  </data>
+  <data name="Validé">
+    <value>Validé</value>
+  </data>
+  <data name="Non validé">
+    <value>Non validé</value>
+  </data>
+  <data name="Rattrapage">
+    <value>Rattrapage</value>
+  </data>
+  <data name="SelectStudent">
+    <value>Choisir un étudiant</value>
+  </data>
+  <data name="SelectModule">
+    <value>Choisir un module</value>
+  </data>
+  <data name="WrongModule">
+    <value>Choisis un module de la filière de cet étudiant.</value>
+  </data>
+  <data name="YearError">
+    <value>Indique deux années consécutives, par exemple 2026-2027.</value>
+  </data>
+  <data name="GradeError">
+    <value>Saisis une note de 0 à 20 avec deux décimales maximum.</value>
+  </data>
+  <data name="StatusError">
+    <value>Choisis un statut valide.</value>
+  </data>
+  <data name="Duplicate">
+    <value>Cet étudiant est déjà inscrit à ce module pour cette année.</value>
+  </data>
+  <data name="Check">
+    <value>Vérifie les données et réessaie.</value>
+  </data>
+  <data name="Empty">
+    <value>Aucune inscription.</value>
+  </data>
+  <data name="NoModules">
+    <value>Aucun module dans cette filière.</value>
+  </data>
+  <data name="Sync">
+    <value>Compléter les inscriptions</value>
+  </data>
+  <data name="Explain">
+    <value>Inscrire tous les étudiants aux modules de leur filière pour {0}. Seules les inscriptions manquantes seront ajoutées.</value>
+  </data>
+  <data name="Added">
+    <value>Inscriptions ajoutées : {0}</value>
+  </data>
+  <data name="Locked">
+    <value>Opération bloquée pour préserver les inscriptions existantes.</value>
+  </data>
+  <data name="Protected">
+    <value>Cette inscription est protégée.</value>
+  </data>
+</root>

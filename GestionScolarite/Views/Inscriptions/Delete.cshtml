@@ -1,0 +1,37 @@
+@model GestionScolarite.Models.InscriptionModule
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.InscriptionsController> T
+@{
+    ViewData["Title"] = T["Delete"].Value;
+}
+<h1 class="mb-4">@ViewData["Title"]</h1>
+@{
+    var i = Model;
+}
+<dl class="row">
+    <dt class="col-sm-4">@T["Student"]</dt>
+    <dd class="col-sm-8">@i.Etudiant.Nom @i.Etudiant.Prenom</dd>
+    <dt class="col-sm-4">@T["Program"]</dt>
+    <dd class="col-sm-8">@i.Module.Filiere.Nom</dd>
+    <dt class="col-sm-4">@T["Module"]</dt>
+    <dd class="col-sm-8">@i.Module.Intitule</dd>
+    <dt class="col-sm-4">@T["Year"]</dt>
+    <dd class="col-sm-8"><bdi>@i.AnneeUniversitaire</bdi></dd>
+    <dt class="col-sm-4">@T["Date"]</dt>
+    <dd class="col-sm-8">@i.DateInscription.ToString("d")</dd>
+    <dt class="col-sm-4">@T["Grade"]</dt>
+    <dd class="col-sm-8">@(i.Note?.ToString("0.##") ?? "—")</dd>
+    <dt class="col-sm-4">@T["Status"]</dt>
+    <dd class="col-sm-8">@T[i.Statut]</dd>
+</dl>
+@if (Model.Note != null || Model.Statut != "Inscrit" || Model.AnneeUniversitaire == GestionScolarite.Services.InscriptionService.Annee)
+{
+    <p class="alert alert-info">@T["Protected"]</p>
+}
+else
+{
+    <p class="alert alert-warning">@T["Confirm"]</p>
+    <form asp-action="Delete" asp-route-id="@Model.InscriptionId" method="post">
+        <button type="submit" class="btn btn-danger">@T["Delete"]</button>
+    </form>
+}
+<a class="btn btn-link" asp-action="Index">@T["Back"]</a>

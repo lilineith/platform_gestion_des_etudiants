@@ -1,0 +1,150 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Notes">
+    <value>النقط</value>
+  </data>
+  <data name="Attendance">
+    <value>الغياب</value>
+  </data>
+  <data name="Year">
+    <value>السنة</value>
+  </data>
+  <data name="Program">
+    <value>الشعبة</value>
+  </data>
+  <data name="Module">
+    <value>الوحدة</value>
+  </data>
+  <data name="Session">
+    <value>بداية الحصة</value>
+  </data>
+  <data name="Show">
+    <value>عرض</value>
+  </data>
+  <data name="Choose">
+    <value>اختر شعبة لعرض وحداتها.</value>
+  </data>
+  <data name="Pick">
+    <value>اختر وحدة.</value>
+  </data>
+  <data name="NoModules">
+    <value>لا توجد وحدات لهذه الشعبة.</value>
+  </data>
+  <data name="Empty">
+    <value>لا يوجد طلبة مسجلون لهذا الاختيار.</value>
+  </data>
+  <data name="Average">
+    <value>متوسط النقط النهائية للمجموعة</value>
+  </data>
+  <data name="Hint">
+    <value>بعد الحفظ تُحسب النقطة من 40٪ للمراقبة و60٪ للامتحان. يعوض الاستدراك الامتحان. اختر إعادة الحساب لتحديث نقطة يدوية دون تغيير الحقول.</value>
+  </data>
+  <data name="Student">
+    <value>الطالب</value>
+  </data>
+  <data name="Control">
+    <value>المراقبة</value>
+  </data>
+  <data name="Exam">
+    <value>الامتحان</value>
+  </data>
+  <data name="Resit">
+    <value>الاستدراك</value>
+  </data>
+  <data name="Final">
+    <value>النقطة النهائية</value>
+  </data>
+  <data name="Status">
+    <value>الحالة</value>
+  </data>
+  <data name="Save">
+    <value>حفظ المجموعة</value>
+  </data>
+  <data name="Inscrit">
+    <value>مسجل</value>
+  </data>
+  <data name="Validé">
+    <value>ناجح</value>
+  </data>
+  <data name="Non validé">
+    <value>غير ناجح</value>
+  </data>
+  <data name="Rattrapage">
+    <value>استدراكي</value>
+  </data>
+  <data name="GradeError">
+    <value>نقطة بين 0 و20 بمنزلتين عشريتين على الأكثر.</value>
+  </data>
+  <data name="Conflict">
+    <value>تعذر الحفظ. أعد تحميل الصفحة وتحقق من البيانات.</value>
+  </data>
+  <data name="Saved">
+    <value>تم حفظ المجموعة.</value>
+  </data>
+  <data name="DateError">
+    <value>اختر حصة بدأت بالفعل.</value>
+  </data>
+  <data name="State">
+    <value>الحضور</value>
+  </data>
+  <data name="Unmarked">
+    <value>غير مسجل</value>
+  </data>
+  <data name="P">
+    <value>حاضر</value>
+  </data>
+  <data name="A">
+    <value>غياب غير مبرر</value>
+  </data>
+  <data name="J">
+    <value>غياب مبرر</value>
+  </data>
+  <data name="Remove">
+    <value>حذف التسجيل</value>
+  </data>
+  <data name="New">
+    <value>فتح الحصة</value>
+  </data>
+  <data name="History">
+    <value>سجل الحصص</value>
+  </data>
+  <data name="NoHistory">
+    <value>لم يُسجل أي حضور أو غياب.</value>
+  </data>
+  <data name="Reopen">
+    <value>إعادة الفتح</value>
+  </data>
+  <data name="All">
+    <value>تسجيل الحضور للخانات الفارغة</value>
+  </data>
+  <data name="Totals">
+    <value>غياب غير مبرر / مبرر</value>
+  </data>
+  <data name="BadWeight">
+    <value>معامل غير صالح</value>
+  </data>
+  <data name="ResitError">
+    <value>تم اجتياز الوحدة. احذف نقطة الاستدراك.</value>
+  </data>
+  <data name="Incomplete">
+    <value>أدخل نقطتي المراقبة والامتحان لحساب النقطة النهائية.</value>
+  </data>
+  <data name="General">
+    <value>المعدل الموزون (الوحدات المنقطة / المجموع)</value>
+  </data>
+  <data name="Recompute">
+    <value>إعادة الحساب</value>
+  </data>
+</root>

@@ -1,0 +1,150 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Notes">
+    <value>Grades</value>
+  </data>
+  <data name="Attendance">
+    <value>Attendance</value>
+  </data>
+  <data name="Year">
+    <value>Year</value>
+  </data>
+  <data name="Program">
+    <value>Program</value>
+  </data>
+  <data name="Module">
+    <value>Module</value>
+  </data>
+  <data name="Session">
+    <value>Session start</value>
+  </data>
+  <data name="Show">
+    <value>Show</value>
+  </data>
+  <data name="Choose">
+    <value>Select a program to load its modules.</value>
+  </data>
+  <data name="Pick">
+    <value>Select a module.</value>
+  </data>
+  <data name="NoModules">
+    <value>No modules for this program.</value>
+  </data>
+  <data name="Empty">
+    <value>No enrolled students for this selection.</value>
+  </data>
+  <data name="Average">
+    <value>Group average of final grades</value>
+  </data>
+  <data name="Hint">
+    <value>After saving, the grade is 40% coursework and 60% exam. A resit replaces the exam. Select Recalculate to replace a manual grade without editing the fields.</value>
+  </data>
+  <data name="Student">
+    <value>Student</value>
+  </data>
+  <data name="Control">
+    <value>Test</value>
+  </data>
+  <data name="Exam">
+    <value>Exam</value>
+  </data>
+  <data name="Resit">
+    <value>Resit</value>
+  </data>
+  <data name="Final">
+    <value>Final grade</value>
+  </data>
+  <data name="Status">
+    <value>Status</value>
+  </data>
+  <data name="Save">
+    <value>Save group</value>
+  </data>
+  <data name="Inscrit">
+    <value>Enrolled</value>
+  </data>
+  <data name="Validé">
+    <value>Passed</value>
+  </data>
+  <data name="Non validé">
+    <value>Failed</value>
+  </data>
+  <data name="Rattrapage">
+    <value>Resit</value>
+  </data>
+  <data name="GradeError">
+    <value>Enter a grade from 0 to 20 with at most two decimal places.</value>
+  </data>
+  <data name="Conflict">
+    <value>Save failed. Reload and check the data.</value>
+  </data>
+  <data name="Saved">
+    <value>Group saved.</value>
+  </data>
+  <data name="DateError">
+    <value>Select a session that has already started.</value>
+  </data>
+  <data name="State">
+    <value>Attendance</value>
+  </data>
+  <data name="Unmarked">
+    <value>Unmarked</value>
+  </data>
+  <data name="P">
+    <value>Present</value>
+  </data>
+  <data name="A">
+    <value>Unexcused absence</value>
+  </data>
+  <data name="J">
+    <value>Excused absence</value>
+  </data>
+  <data name="Remove">
+    <value>Clear entry</value>
+  </data>
+  <data name="New">
+    <value>Open session</value>
+  </data>
+  <data name="History">
+    <value>Session history</value>
+  </data>
+  <data name="NoHistory">
+    <value>No attendance recorded.</value>
+  </data>
+  <data name="Reopen">
+    <value>Reopen</value>
+  </data>
+  <data name="All">
+    <value>Mark unfilled entries present</value>
+  </data>
+  <data name="Totals">
+    <value>Unexcused / excused absences</value>
+  </data>
+  <data name="BadWeight">
+    <value>Invalid weight</value>
+  </data>
+  <data name="ResitError">
+    <value>Already passed. Clear the resit grade.</value>
+  </data>
+  <data name="Incomplete">
+    <value>Enter both coursework and exam grades to calculate the final grade.</value>
+  </data>
+  <data name="General">
+    <value>Weighted average (graded modules / total)</value>
+  </data>
+  <data name="Recompute">
+    <value>Recalculate</value>
+  </data>
+</root>

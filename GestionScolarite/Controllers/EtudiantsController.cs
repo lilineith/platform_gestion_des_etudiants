@@ -6,18 +6,21 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Microsoft.Data.SqlClient;
-
+using Microsoft.AspNetCore.Authorization;
 namespace GestionScolarite.Controllers;
 
+[Authorize(Roles = "Admin")]
 public class EtudiantsController : Controller
 {
+    private readonly IStringLocalizer<InscriptionsController> Messages;
     private readonly ScolariteContext _context;
     private readonly TranslationService _traductions;
     private readonly IStringLocalizer<SharedResource> _localizer;
 
     public EtudiantsController(ScolariteContext context, TranslationService traductions,
-        IStringLocalizer<SharedResource> localizer)
+        IStringLocalizer<SharedResource> localizer, IStringLocalizer<InscriptionsController> messages)
     {
+        Messages = messages;
         _context = context;
         _traductions = traductions;
         _localizer = localizer;
@@ -84,12 +87,14 @@ public class EtudiantsController : Controller
             ModelState.AddModelError("FiliereId", _localizer["SelectProgram"].Value);
         if (!ModelState.IsValid) return await Formulaire(saisie, vue);
 
+        bool affecter = !modification;
         Etudiant cible;
         if (modification)
         {
             var existant = await _context.Etudiants
                 .FirstOrDefaultAsync(x => x.EtudiantId == saisie.EtudiantId);
             if (existant == null) return NotFound();
+            affecter = existant.FiliereId != saisie.FiliereId;
             cible = existant;
         }
         else
@@ -108,7 +113,12 @@ public class EtudiantsController : Controller
 
         try
         {
+            // AJOUTÉ : valider ensemble la fiche et ses inscriptions.
+            await using var transaction = await _context.Database.BeginTransactionAsync();
             await _context.SaveChangesAsync();
+            if (affecter)
+                await InscriptionService.CompleterAsync(_context, etudiant: cible.EtudiantId);
+            await transaction.CommitAsync();
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -128,6 +138,11 @@ public class EtudiantsController : Controller
         if (id == null) return NotFound();
         var element = await _context.Etudiants.FindAsync(id.Value);
         if (element == null) return NotFound();
+        if (await _context.InscriptionModules.AnyAsync(i => i.EtudiantId == id))
+        {
+            TempData["InscriptionAlerte"] = Messages["Locked"].Value;
+            return RedirectToAction("Index", "Inscriptions");
+        }
         _context.Etudiants.Remove(element);
         try
         {
@@ -136,6 +151,11 @@ public class EtudiantsController : Controller
         catch (DbUpdateConcurrencyException)
         {
             return NotFound();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 547 })
+        {
+            TempData["InscriptionAlerte"] = Messages["Locked"].Value;
+            return RedirectToAction("Index", "Inscriptions");
         }
         return RedirectToAction(nameof(Index));
     }

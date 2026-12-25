@@ -1,0 +1,55 @@
+@model GestionScolarite.Controllers.SaisieGroupe
+@using GestionScolarite.Controllers
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SaisieGroupe> T
+@{ ViewData["Title"] = T["Attendance"].Value; }
+<partial name="_FiltresGroupe" model="Model" />
+@if (Model.ModuleId != 0)
+{
+    <h2 class="h5">@T["History"]</h2>
+    @if (!Model.Historique.Any()) { <p>@T["NoHistory"]</p> }
+    else
+    {
+        <div class="table-responsive"><table class="table table-sm align-middle">
+        <thead><tr><th>@T["Session"]</th><th>@T["P"]</th><th>@T["A"]</th><th>@T["J"]</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var h in Model.Historique.GroupBy(x => x.Seance))
+        {
+            var date = h.Key.ToString("yyyy-MM-ddTHH:mm", System.Globalization.CultureInfo.InvariantCulture);
+            <tr><td>@h.Key.ToString("g")</td>
+            @foreach (var code in SaisieGroupe.Etats) { <td>@h.Count(x => x.Etat == code)</td> }
+            <td><a class="btn btn-outline-primary btn-sm" asp-action="Index" asp-route-annee="@Model.Annee"
+                asp-route-filiereId="@Model.FiliereId" asp-route-moduleId="@Model.ModuleId"
+                asp-route-seance="@date">@T["Reopen"]</a></td></tr>
+        }
+        </tbody></table></div>
+    }
+}
+@if (Model.Lignes.Count > 0 && !string.IsNullOrWhiteSpace(Model.Seance))
+{
+    <h2 class="h5"><bdi>@Model.Seance.Replace("T", " ")</bdi></h2>
+    <form id="saisie" asp-action="Enregistrer" method="post">
+        <input type="hidden" name="annee" value="@Model.Annee" />
+        <input type="hidden" name="filiereId" value="@Model.FiliereId" />
+        <input type="hidden" name="moduleId" value="@Model.ModuleId" />
+        <input type="hidden" name="seance" value="@Model.Seance" />
+        <button id="presents" class="btn btn-outline-success mb-3" type="button">@T["All"]</button>
+        <table class="table align-middle">
+        <thead><tr><th>@T["Student"]</th><th>@T["State"]</th><th>@T["Totals"]</th></tr></thead>
+        <tbody>
+        @foreach (var i in Model.Lignes)
+        {
+            var id = i.InscriptionId;
+            var actuel = Model.Appels.GetValueOrDefault(id)?.Etat;
+            <tr><th scope="row"><label for="@($"p{id}")">@i.Etudiant.Nom @i.Etudiant.Prenom (#@i.EtudiantId)</label></th>
+            <td><select class="form-select" id="@($"p{id}")" name="@($"p{id}")">
+                @if (actuel == null) { <option value="">@T["Unmarked"]</option> }
+                @foreach (var s in SaisieGroupe.Etats) { <option value="@s" selected="@(s == actuel)">@T[s]</option> }
+                @if (actuel != null) { <option value="X">@T["Remove"]</option> }
+            </select></td>
+            <td>@Model.Historique.Count(x => x.InscriptionId == id && x.Etat == "A") /
+                @Model.Historique.Count(x => x.InscriptionId == id && x.Etat == "J")</td></tr>
+        }
+        </tbody></table>
+        <button class="btn btn-primary">@T["Save"]</button>
+    </form>
+}

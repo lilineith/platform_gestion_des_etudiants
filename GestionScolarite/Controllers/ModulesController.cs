@@ -7,396 +7,194 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Microsoft.Data.SqlClient;
-
+using Microsoft.AspNetCore.Authorization;
 namespace GestionScolarite.Controllers;
+
+[Authorize(Roles = "Admin")]
 
 public class ModulesController : Controller
 {
+    private readonly IStringLocalizer<InscriptionsController> Messages;
     private readonly ScolariteContext _context;
-
-    // Service de traduction des données SQL.
     private readonly TranslationService _traductions;
-
-    // Service de traduction des messages RESX.
     private readonly IStringLocalizer<SharedResource> _localizer;
 
-    // Injection des dépendances.
-    public ModulesController(
-        ScolariteContext context,
-        TranslationService traductions,
-        IStringLocalizer<SharedResource> localizer)
+    public ModulesController(ScolariteContext context, TranslationService traductions,
+        IStringLocalizer<SharedResource> localizer, IStringLocalizer<InscriptionsController> messages)
     {
+        Messages = messages;
         _context = context;
         _traductions = traductions;
         _localizer = localizer;
     }
 
-    // Charger les modules avec leurs filières.
-    private IQueryable<Module> Lecture()
-    {
-        return _context.Modules
-            .AsNoTracking()
-            .Include(m => m.Filiere);
-    }
+    // Charger les relations utilisées par les vues de consultation.
+    private IQueryable<Module> Lecture() =>
+        _context.Modules.AsNoTracking().Include(x => x.Filiere);
 
-    // GET: Modules
-    [HttpGet]
     public async Task<IActionResult> Index()
     {
-        var liste = await Lecture()
-            .OrderBy(m => m.ModuleId)
-            .ToListAsync();
-
-        // Traduire les modules et leurs filières.
+        var liste = await Lecture().OrderBy(x => x.ModuleId).ToListAsync();
         await _traductions.TraduireModulesAsync(liste);
-
         return View(liste);
     }
 
-    // GET: Modules/Details/5
-    [HttpGet]
-    public Task<IActionResult> Details(int? id)
+    public Task<IActionResult> Details(int? id) => Afficher(id, "Details");
+    public Task<IActionResult> Delete(int? id) => Afficher(id, "Delete");
+
+    private async Task<IActionResult> Afficher(int? id, string vue)
     {
-        return Afficher(id, "Details");
+        if (id == null) return NotFound();
+        var requete = Lecture();
+        var element = await requete.FirstOrDefaultAsync(x => x.ModuleId == id);
+        if (element == null) return NotFound();
+        await _traductions.TraduireModulesAsync(new[] { element });
+        return View(vue, element);
     }
 
-    // GET: Modules/Delete/5
-    [HttpGet]
-    public Task<IActionResult> Delete(int? id)
+    private async Task<IActionResult> Formulaire(Module element, string vue)
     {
-        return Afficher(id, "Delete");
+        ViewData["FiliereId"] = await _traductions.GetFilieresSelectListAsync(element.FiliereId);
+        // Chaque champ de traduction reste indépendant du texte d'origine.
+        foreach (var t in element.ModuleTraductions)
+            ViewData["trad_" + TranslationService.CultureInterface(t.Langue)] = t.Intitule;
+        return View(vue, element);
     }
 
-    // Méthode commune aux pages Details et Delete.
-    private async Task<IActionResult> Afficher(
-        int? id, string vue)
-    {
-        if (id == null)
-        {
-            return NotFound();
-        }
+    public Task<IActionResult> Create() => Formulaire(new Module(), "Create");
 
-        var module = await Lecture()
-            .FirstOrDefaultAsync(m => m.ModuleId == id);
-
-        if (module == null)
-        {
-            return NotFound();
-        }
-
-        // Traduire le module pour l'affichage.
-        await _traductions.TraduireModulesAsync(
-            new[] { module }
-        );
-
-        return View(vue, module);
-    }
-
-    // AJOUTÉ : préparer les formulaires Create et Edit.
-    private async Task<IActionResult> Formulaire(
-        Module module, string vue)
-    {
-        // Charger la liste déroulante des filières traduites.
-        ViewBag.FiliereId =
-            await _traductions.GetFilieresSelectListAsync(
-                module.FiliereId
-            );
-
-        // Charger les traductions déjà enregistrées.
-        foreach (var traduction in module.ModuleTraductions)
-        {
-            var langue = TranslationService.CultureInterface(
-                traduction.Langue
-            );
-
-            ViewData["trad_" + langue] =
-                traduction.Intitule;
-        }
-
-        return View(vue, module);
-    }
-
-    // AJOUTÉ : GET Modules/Create
-    [HttpGet]
-    public async Task<IActionResult> Create()
-    {
-        return await Formulaire(
-            new Module(),
-            "Create"
-        );
-    }
-
-    // AJOUTÉ : POST Modules/Create
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(
-        [Bind("Intitule,Coefficient,FiliereId")]
-        Module module)
-    {
-        return await Enregistrer(module, false);
-    }
-
-    // AJOUTÉ : GET Modules/Edit/5
-    [HttpGet]
     public async Task<IActionResult> Edit(int? id)
     {
-        if (id == null)
-        {
-            return NotFound();
-        }
-
-        // Récupérer le module original et ses traductions.
-        var module = await _context.Modules
-            .AsNoTracking()
-            .Include(m => m.ModuleTraductions)
-            .FirstOrDefaultAsync(m => m.ModuleId == id);
-
-        if (module == null)
-        {
-            return NotFound();
-        }
-
-        return await Formulaire(module, "Edit");
+        if (id == null) return NotFound();
+        var element = await _context.Modules.AsNoTracking().Include(x => x.ModuleTraductions)
+            .FirstOrDefaultAsync(x => x.ModuleId == id);
+        if (element == null) return NotFound();
+        return await Formulaire(element, "Edit");
     }
 
-    // AJOUTÉ : POST Modules/Edit/5
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(
-        int? id,
-        [Bind("ModuleId,Intitule,Coefficient,FiliereId")]
-        Module module)
+    [HttpPost, ValidateAntiForgeryToken]
+    public Task<IActionResult> Create([Bind("Intitule,Coefficient,FiliereId")] Module element)
+        => Enregistrer(element, false);
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int? id, [Bind("ModuleId,Intitule,Coefficient,FiliereId")] Module element)
     {
-        if (id != module.ModuleId)
-        {
-            return BadRequest();
-        }
-
-        return await Enregistrer(module, true);
+        if (id != element.ModuleId) return BadRequest();
+        return await Enregistrer(element, true);
     }
 
-    // AJOUTÉ : méthode commune de création et modification.
-    private async Task<IActionResult> Enregistrer(
-        Module saisie, bool modification)
+    private async Task<IActionResult> Enregistrer(Module saisie, bool modification)
     {
         var vue = modification ? "Edit" : "Create";
-
-        // Le formulaire transmet uniquement FiliereId.
-        ModelState.Remove(nameof(Module.Filiere));
-
-        // Vérifier l'existence de la filière.
-        if (!await _context.Filieres
-            .AnyAsync(f => f.FiliereId == saisie.FiliereId))
-        {
-            ModelState.AddModelError(
-                "FiliereId",
-                _localizer["SelectProgram"].Value
-            );
-        }
-
-        // Récupérer les données du formulaire.
+        // Le formulaire transmet la clé étrangère uniquement.
+        ModelState.Remove("Filiere");
+        if (!await _context.Filieres.AnyAsync(f => f.FiliereId == saisie.FiliereId))
+            ModelState.AddModelError("FiliereId", _localizer["SelectProgram"].Value);
+        // Accepter 2,50 et 2.50 sans interpréter la virgule comme séparateur de milliers.
         var formulaire = await Request.ReadFormAsync();
-
-        // CORRIGÉ : gestion du coefficient décimal.
         var brut = formulaire["Coefficient"].ToString();
-
-        ModelState.Remove(nameof(Module.Coefficient));
-
-        // Accepter 2,50 et 2.50.
-        var coefficientNormalise = brut.Trim()
-            .Replace(',', '.')
-            .Replace('٫', '.');
-
-        if (!decimal.TryParse(
-                coefficientNormalise,
-                NumberStyles.AllowDecimalPoint |
-                NumberStyles.AllowLeadingSign,
-                CultureInfo.InvariantCulture,
-                out var coefficient)
-            || coefficient < -999.99m
-            || coefficient > 999.99m
-            || decimal.Round(coefficient, 2) != coefficient)
+        ModelState.Remove("Coefficient");
+        if (!decimal.TryParse(brut.Trim().Replace(',', '.').Replace('٫', '.'),
+            NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign,
+            CultureInfo.InvariantCulture, out var coefficient) ||
+            coefficient < -999.99m || coefficient > 999.99m ||
+            decimal.Round(coefficient, 2) != coefficient)
         {
-            // Conserver la saisie incorrecte.
-            ModelState.SetModelValue(
-                "Coefficient", brut, brut
-            );
-
-            ModelState.AddModelError(
-                "Coefficient",
-                _localizer["InvalidNumber"].Value
-            );
+            // Conserver la saisie uniquement si le coefficient est invalide.
+            ModelState.SetModelValue("Coefficient", brut, brut);
+            ModelState.AddModelError("Coefficient", _localizer["InvalidNumber"].Value);
         }
         else
-        {
-            // Affecter le coefficient valide.
             saisie.Coefficient = coefficient;
-        }
-
-        // AJOUTÉ : récupérer les traductions.
         var textes = new Dictionary<string, string>();
-
-        foreach (var langue in new[]
+        foreach (var langue in new[] { "fr-FR", "en-US", "ar-MA" })
         {
-            "fr-FR",
-            "en-US",
-            "ar-MA"
-        })
-        {
+            // Un champ absent ne modifie jamais une traduction existante.
             var champ = "trad_" + langue;
-
-            if (!formulaire.TryGetValue(
-                champ, out var valeur))
-            {
-                continue;
-            }
-
+            if (!formulaire.TryGetValue(champ, out var valeur)) continue;
             var texte = valeur.ToString().Trim();
-
-            // Conserver les traductions en cas d'erreur.
             ViewData[champ] = texte;
-
-            // Respecter la longueur maximale SQL.
-            if (texte.Length > 100)
-            {
-                ModelState.AddModelError(
-                    "",
-                    _localizer["Error"].Value
-                );
-            }
-
-            textes[TranslationService.CodeSql(langue)] =
-                texte;
+            if (texte.Length > 100) ModelState.AddModelError("", _localizer["Error"].Value);
+            textes[TranslationService.CodeSql(langue)] = texte;
         }
+        if (!ModelState.IsValid) return await Formulaire(saisie, vue);
 
-        // Vérifier toutes les validations.
-        if (!ModelState.IsValid)
-        {
-            return await Formulaire(saisie, vue);
-        }
-
+        bool affecter = !modification;
         Module cible;
-
         if (modification)
         {
-            // Récupérer le module existant.
-            var existant = await _context.Modules
-                .Include(m => m.ModuleTraductions)
-                .FirstOrDefaultAsync(
-                    m => m.ModuleId == saisie.ModuleId
-                );
-
-            if (existant == null)
+            var existant = await _context.Modules.Include(x => x.ModuleTraductions)
+                .FirstOrDefaultAsync(x => x.ModuleId == saisie.ModuleId);
+            if (existant == null) return NotFound();
+            affecter = existant.FiliereId != saisie.FiliereId;
+            // Ne pas déplacer un module qui possède déjà un historique.
+            if (affecter && await _context.InscriptionModules.AnyAsync(i => i.ModuleId == existant.ModuleId))
             {
-                return NotFound();
+                ModelState.AddModelError("", Messages["Locked"].Value);
+                return await Formulaire(saisie, vue);
             }
-
             cible = existant;
         }
         else
         {
-            // Créer un nouveau module.
             cible = new Module();
-
             _context.Modules.Add(cible);
         }
 
-        // Affecter les informations principales.
+        // Copier seulement les champs autorisés.
         cible.Intitule = saisie.Intitule;
         cible.Coefficient = saisie.Coefficient;
         cible.FiliereId = saisie.FiliereId;
 
-        // AJOUTÉ : gérer les traductions SQL.
+        // Un champ vidé retire la traduction de cette langue et rétablit le nom original.
         foreach (var (langue, texte) in textes)
         {
-            var ligne = cible.ModuleTraductions
-                .FirstOrDefault(t =>
-                    string.Equals(
-                        t.Langue,
-                        langue,
-                        StringComparison.OrdinalIgnoreCase
-                    ));
-
-            // Supprimer une traduction vidée.
+            var ligne = cible.ModuleTraductions.FirstOrDefault(t => string.Equals(t.Langue, langue, StringComparison.OrdinalIgnoreCase));
             if (texte.Length == 0)
             {
-                if (ligne != null)
-                {
-                    _context.ModuleTraductions.Remove(ligne);
-                }
+                if (ligne != null) _context.ModuleTraductions.Remove(ligne);
             }
-
-            // Ajouter une nouvelle traduction.
             else if (ligne == null)
-            {
-                cible.ModuleTraductions.Add(
-                    new ModuleTraduction
-                    {
-                        Langue = langue,
-                        Intitule = texte
-                    }
-                );
-            }
-
-            // Modifier une traduction existante.
+                cible.ModuleTraductions.Add(new ModuleTraduction { Langue = langue, Intitule = texte });
             else
-            {
                 ligne.Intitule = texte;
-            }
         }
 
         try
         {
-            // Enregistrer le module et ses traductions.
+            // AJOUTÉ : valider ensemble la fiche et ses inscriptions.
+            await using var transaction = await _context.Database.BeginTransactionAsync();
             await _context.SaveChangesAsync();
+            if (affecter)
+                await InscriptionService.CompleterAsync(_context, module: cible.ModuleId);
+            await transaction.CommitAsync();
         }
         catch (DbUpdateConcurrencyException)
         {
             return NotFound();
         }
-        catch (DbUpdateException ex)
-            when (ex.InnerException is SqlException
-            { Number: 2601 or 2627 or 547 })
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 or 547 })
         {
-            ModelState.AddModelError(
-                "",
-                _localizer["Error"].Value
-            );
-
+            ModelState.AddModelError("", _localizer["Error"].Value);
             return await Formulaire(saisie, vue);
         }
-
         return RedirectToAction(nameof(Index));
     }
 
-    // AJOUTÉ : POST Modules/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
+    [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        if (id == null)
+        if (id == null) return NotFound();
+        var element = await _context.Modules.FindAsync(id.Value);
+        if (element == null) return NotFound();
+        if (await _context.InscriptionModules.AnyAsync(i => i.ModuleId == id))
         {
-            return NotFound();
+            TempData["InscriptionAlerte"] = Messages["Locked"].Value;
+            return RedirectToAction("Index", "Inscriptions");
         }
-
-        // Charger le module et ses traductions.
-        var module = await _context.Modules
-            .Include(m => m.ModuleTraductions)
-            .FirstOrDefaultAsync(m => m.ModuleId == id);
-
-        if (module == null)
-        {
-            return NotFound();
-        }
-
-        // Supprimer les traductions associées.
-        _context.ModuleTraductions.RemoveRange(
-            module.ModuleTraductions
-        );
-
-        // Supprimer le module.
-        _context.Modules.Remove(module);
-
+        await _context.Entry(element).Collection(x => x.ModuleTraductions).LoadAsync();
+        _context.ModuleTraductions.RemoveRange(element.ModuleTraductions);
+        _context.Modules.Remove(element);
         try
         {
             await _context.SaveChangesAsync();
@@ -405,7 +203,11 @@ public class ModulesController : Controller
         {
             return NotFound();
         }
-
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 547 })
+        {
+            TempData["InscriptionAlerte"] = Messages["Locked"].Value;
+            return RedirectToAction("Index", "Inscriptions");
+        }
         return RedirectToAction(nameof(Index));
     }
 }

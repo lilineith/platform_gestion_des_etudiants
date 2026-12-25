@@ -22,6 +22,11 @@ public partial class ScolariteContext : DbContext
 
     public virtual DbSet<ModuleTraduction> ModuleTraductions { get; set; }
 
+    // AJOUTÉ : gestion des inscriptions.
+    public virtual DbSet<InscriptionModule>
+        InscriptionModules
+    { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Etudiant>(entity =>
@@ -55,6 +60,35 @@ public partial class ScolariteContext : DbContext
         modelBuilder.Entity<ModuleTraduction>(entity =>
         {
             entity.HasOne(d => d.Module).WithMany(p => p.ModuleTraductions).HasConstraintName("FK_ModuleTraduction_Module");
+        });
+
+        // AJOUTÉ : configuration de la table InscriptionModule.
+        modelBuilder.Entity<InscriptionModule>(entity =>
+        {
+            // Clé primaire.
+            entity.HasKey(e => e.InscriptionId);
+
+            // Date automatique d'inscription.
+            entity.Property(e => e.DateInscription)
+                .HasDefaultValueSql("(getdate())");
+
+            // Statut par défaut.
+            entity.Property(e => e.Statut)
+                .HasDefaultValue("Inscrit");
+
+            // Relation avec Etudiant.
+            entity.HasOne(e => e.Etudiant)
+                .WithMany(e => e.InscriptionModules)
+                .HasForeignKey(e => e.EtudiantId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Inscription_Etudiant");
+
+            // Relation avec Module.
+            entity.HasOne(e => e.Module)
+                .WithMany(m => m.InscriptionModules)
+                .HasForeignKey(e => e.ModuleId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Inscription_Module");
         });
 
         OnModelCreatingPartial(modelBuilder);

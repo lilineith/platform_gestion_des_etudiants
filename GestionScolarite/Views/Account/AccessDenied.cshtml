@@ -1,0 +1,29 @@
+﻿@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.SharedResource> Localizer
+
+@{
+    ViewData["Title"] = Localizer["AccessDenied"];
+}
+
+<div class="text-center mt-5">
+
+    <h1 class="display-1 text-danger">
+        403
+    </h1>
+
+    <h2 class="text-danger">
+        @Localizer["AccessDenied"]
+    </h2>
+
+    <p>
+        @Localizer["AccessDeniedMessage"]
+    </p>
+
+    <a asp-controller="Home"
+       asp-action="Index"
+       class="btn btn-primary">
+
+        @Localizer["BackHome"]
+
+    </a>
+
+</div>

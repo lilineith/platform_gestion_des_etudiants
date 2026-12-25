@@ -1,0 +1,120 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Index">
+    <value>Enrollments</value>
+  </data>
+  <data name="Create">
+    <value>Add enrollment</value>
+  </data>
+  <data name="Edit">
+    <value>Edit</value>
+  </data>
+  <data name="Delete">
+    <value>Delete</value>
+  </data>
+  <data name="Details">
+    <value>Details</value>
+  </data>
+  <data name="Confirm">
+    <value>Permanently delete this enrollment?</value>
+  </data>
+  <data name="Save">
+    <value>Save</value>
+  </data>
+  <data name="Back">
+    <value>Back to list</value>
+  </data>
+  <data name="Student">
+    <value>Student</value>
+  </data>
+  <data name="Program">
+    <value>Program</value>
+  </data>
+  <data name="Module">
+    <value>Module</value>
+  </data>
+  <data name="Year">
+    <value>Academic year</value>
+  </data>
+  <data name="Date">
+    <value>Enrollment date</value>
+  </data>
+  <data name="Grade">
+    <value>Grade out of 20</value>
+  </data>
+  <data name="Status">
+    <value>Status</value>
+  </data>
+  <data name="Actions">
+    <value>Actions</value>
+  </data>
+  <data name="Inscrit">
+    <value>Enrolled</value>
+  </data>
+  <data name="Validé">
+    <value>Passed</value>
+  </data>
+  <data name="Non validé">
+    <value>Failed</value>
+  </data>
+  <data name="Rattrapage">
+    <value>Resit</value>
+  </data>
+  <data name="SelectStudent">
+    <value>Select a student</value>
+  </data>
+  <data name="SelectModule">
+    <value>Select a module</value>
+  </data>
+  <data name="WrongModule">
+    <value>Select a module in this student's program.</value>
+  </data>
+  <data name="YearError">
+    <value>Enter consecutive years, e.g. 2026-2027.</value>
+  </data>
+  <data name="GradeError">
+    <value>Enter a grade from 0 to 20 with up to two decimal places.</value>
+  </data>
+  <data name="StatusError">
+    <value>Choose a valid status.</value>
+  </data>
+  <data name="Duplicate">
+    <value>This student is already enrolled in this module for this year.</value>
+  </data>
+  <data name="Check">
+    <value>Check the data and try again.</value>
+  </data>
+  <data name="Empty">
+    <value>No enrollments.</value>
+  </data>
+  <data name="NoModules">
+    <value>No modules in this program.</value>
+  </data>
+  <data name="Sync">
+    <value>Complete enrollments</value>
+  </data>
+  <data name="Explain">
+    <value>Enroll all students in their program modules for {0}. Only missing enrollments will be added.</value>
+  </data>
+  <data name="Added">
+    <value>Enrollments added: {0}</value>
+  </data>
+  <data name="Locked">
+    <value>Operation blocked to preserve existing enrollments.</value>
+  </data>
+  <data name="Protected">
+    <value>This enrollment is protected.</value>
+  </data>
+</root>

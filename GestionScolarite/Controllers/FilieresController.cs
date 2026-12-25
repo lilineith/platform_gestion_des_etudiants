@@ -6,7 +6,10 @@ using GestionScolarite.Models;
 using GestionScolarite.Data;
 using GestionScolarite.Services;
 using GestionScolarite;
+using Microsoft.AspNetCore.Authorization;
+namespace GestionScolarite.Controllers;
 
+[Authorize(Roles = "Admin")]
 public class FilieresController : Controller
 {
     private readonly ScolariteContext _context;

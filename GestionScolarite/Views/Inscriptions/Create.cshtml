@@ -1,0 +1,111 @@
+@model GestionScolarite.Models.InscriptionModule
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.InscriptionsController> T
+@{
+    ViewData["Title"] = T["Create"].Value;
+}
+<h1 class="mb-4">@ViewData["Title"]</h1>
+@{
+    var etudiants = (List<GestionScolarite.Models.Etudiant>)ViewData["Etudiants"]!;
+    var modules = (List<GestionScolarite.Models.Module>)ViewData["Modules"]!;
+    var statuts = (string[])ViewData["Statuts"]!;
+    var note = ViewData["NoteSaisie"] as string ?? Model.Note?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+}
+<form asp-action="Create" method="post" class="col-lg-7">
+    
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <label asp-for="EtudiantId" class="form-label">@T["Student"]</label>
+    <select asp-for="EtudiantId" class="form-select mb-3" required>
+        <option value="">@T["SelectStudent"]</option>
+        @foreach (var e in etudiants)
+        {
+            <option value="@e.EtudiantId" data-filiere="@e.FiliereId">@e.Nom @e.Prenom (#@e.EtudiantId) — @e.Filiere.Nom</option>
+        }
+    </select>
+    <label asp-for="ModuleId" class="form-label">@T["Module"]</label>
+    <select asp-for="ModuleId" class="form-select mb-3" required>
+        <option value="">@T["SelectModule"]</option>
+        @foreach (var m in modules)
+        {
+            <option value="@m.ModuleId" data-filiere="@m.FiliereId">@m.Intitule</option>
+        }
+    </select>
+    <p id="aucun" hidden role="status">@T["NoModules"]</p>
+    <label asp-for="AnneeUniversitaire" class="form-label">@T["Year"]</label>
+    <input asp-for="AnneeUniversitaire" dir="ltr" class="form-control mb-3" placeholder="2026-2027" maxlength="9" required />
+    <label for="noteTexte" class="form-label">@T["Grade"]</label>
+    <input id="noteTexte" name="noteTexte" value="@note" inputmode="decimal" class="form-control mb-3" />
+    <label asp-for="Statut" class="form-label">@T["Status"]</label>
+    <select asp-for="Statut" class="form-select mb-3" required>
+        @foreach (var statut in statuts)
+        {
+            <option value="@statut">@T[statut]</option>
+        }
+    </select>
+    <button class="btn btn-primary" type="submit">@T["Save"]</button>
+</form>
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // Récupérer les éléments HTML.
+            const etudiant = document.getElementById("EtudiantId");
+            const moduleChoisi = document.getElementById("ModuleId");
+            const message = document.getElementById("aucun");
+
+            // CORRIGÉ : vérifier les types des éléments HTML.
+            if (!(etudiant instanceof HTMLSelectElement) ||
+                !(moduleChoisi instanceof HTMLSelectElement) ||
+                !(message instanceof HTMLElement)) {
+                return;
+            }
+
+            // Conserver tous les modules disponibles.
+            const options = Array.from(moduleChoisi.options).slice(1);
+
+            // Filtrer les modules selon la filière.
+            const filtrer = () => {
+
+                const optionEtudiant =
+                    etudiant.selectedOptions.item(0);
+
+                const filiere =
+                    optionEtudiant?.dataset.filiere;
+
+                const valeurActuelle = moduleChoisi.value;
+
+                // Récupérer les modules de la même filière.
+                const modulesFiltres = options.filter(option =>
+                    option.dataset.filiere === filiere
+                );
+
+                // Conserver la première option.
+                const premiereOption = moduleChoisi.options.item(0);
+
+                if (premiereOption === null) {
+                    return;
+                }
+
+                // Actualiser la liste déroulante.
+                moduleChoisi.replaceChildren(
+                    premiereOption,
+                    ...modulesFiltres
+                );
+
+                // Conserver le module s'il est toujours valide.
+                moduleChoisi.value = modulesFiltres.some(
+                    option => option.value === valeurActuelle
+                ) ? valeurActuelle : "";
+
+                // Afficher le message si aucun module n'existe.
+                message.hidden =
+                    !filiere || modulesFiltres.length > 0;
+            };
+
+            // Actualiser les modules au changement d'étudiant.
+            etudiant.addEventListener("change", filtrer);
+
+            // Initialiser la liste.
+            filtrer();
+        });
+    </script>
+}

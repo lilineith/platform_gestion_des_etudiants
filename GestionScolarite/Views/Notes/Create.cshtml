@@ -1,0 +1,42 @@
+@model GestionScolarite.Data.SuiviEvaluation
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>SuiviEvaluation</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="Controle" class="control-label"></label>
+                <input asp-for="Controle" class="form-control" />
+                <span asp-validation-for="Controle" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Examen" class="control-label"></label>
+                <input asp-for="Examen" class="form-control" />
+                <span asp-validation-for="Examen" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Rattrapage" class="control-label"></label>
+                <input asp-for="Rattrapage" class="form-control" />
+                <span asp-validation-for="Rattrapage" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>

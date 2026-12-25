@@ -26,4 +26,11 @@ public partial class Module
 
     [InverseProperty("Module")]
     public virtual ICollection<ModuleTraduction> ModuleTraductions { get; set; } = new List<ModuleTraduction>();
+
+    // AJOUTÉ : inscriptions des étudiants à ce module.
+    [InverseProperty("Module")]
+    public virtual ICollection<InscriptionModule>
+        InscriptionModules
+    { get; set; }
+        = new List<InscriptionModule>();
 }

@@ -1,0 +1,33 @@
+@model GestionScolarite.Controllers.SaisieGroupe
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.SaisieGroupe> T
+@{ var appel = ViewContext.RouteData.Values["controller"]?.ToString() == "Absences"; }
+<h1>@ViewData["Title"]</h1>
+@if (TempData["SaisieOK"] is string ok) { <p class="alert alert-success">@ok</p> }
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+<script defer src="~/js/groupes.js" asp-append-version="true"></script>
+<form id="filtres" asp-action="Index" method="get" class="row g-3 mb-4">
+    <div class="col-md-2"><label for="annee">@T["Year"]</label>
+    <select id="annee" name="annee" class="form-select">
+        @foreach (var a in Model.Annees) { <option selected="@(a == Model.Annee)" value="@a">@a</option> }
+    </select></div>
+    <div class="col-md-3"><label for="filiere">@T["Program"]</label>
+    <select id="filiere" name="filiereId" class="form-select" required>
+        <option value="">—</option>
+        @foreach (var f in Model.Filieres) { <option value="@f.Value" selected="@(f.Value == Model.FiliereId.ToString())">@f.Text</option> }
+    </select></div>
+    <div class="col-md-3"><label for="module">@T["Module"]</label>
+    <select id="module" name="moduleId" class="form-select">
+        <option value="0">—</option>
+        @foreach (var m in Model.Modules) { <option value="@m.Value" selected="@(m.Value == Model.ModuleId.ToString())">@m.Text</option> }
+    </select></div>
+    @if (appel && Model.ModuleId != 0)
+    {
+        <div class="col-md-3"><label for="seance">@T["Session"]</label>
+        <input id="seance" name="seance" type="datetime-local" class="form-control" value="@Model.Seance" /></div>
+    }
+    <div class="col-auto align-self-end"><button class="btn btn-primary">@(appel && Model.ModuleId != 0 ? T["New"] : T["Show"])</button></div>
+</form>
+@if (Model.FiliereId == 0) { <p>@T["Choose"]</p> }
+else if (Model.Modules.Count == 0) { <p>@T["NoModules"]</p> }
+else if (Model.ModuleId == 0) { <p>@T["Pick"]</p> }
+else if (Model.Lignes.Count == 0 && ViewData.ModelState.IsValid) { <p>@T["Empty"]</p> }

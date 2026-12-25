@@ -1,0 +1,120 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Index">
+    <value>التسجيلات</value>
+  </data>
+  <data name="Create">
+    <value>إضافة تسجيل</value>
+  </data>
+  <data name="Edit">
+    <value>تعديل</value>
+  </data>
+  <data name="Delete">
+    <value>حذف</value>
+  </data>
+  <data name="Details">
+    <value>التفاصيل</value>
+  </data>
+  <data name="Confirm">
+    <value>هل تريد حذف هذا التسجيل نهائيا؟</value>
+  </data>
+  <data name="Save">
+    <value>حفظ</value>
+  </data>
+  <data name="Back">
+    <value>العودة إلى القائمة</value>
+  </data>
+  <data name="Student">
+    <value>الطالب</value>
+  </data>
+  <data name="Program">
+    <value>الشعبة</value>
+  </data>
+  <data name="Module">
+    <value>الوحدة</value>
+  </data>
+  <data name="Year">
+    <value>السنة الجامعية</value>
+  </data>
+  <data name="Date">
+    <value>تاريخ التسجيل</value>
+  </data>
+  <data name="Grade">
+    <value>النقطة من 20</value>
+  </data>
+  <data name="Status">
+    <value>الحالة</value>
+  </data>
+  <data name="Actions">
+    <value>الإجراءات</value>
+  </data>
+  <data name="Inscrit">
+    <value>مسجل</value>
+  </data>
+  <data name="Validé">
+    <value>ناجح</value>
+  </data>
+  <data name="Non validé">
+    <value>غير ناجح</value>
+  </data>
+  <data name="Rattrapage">
+    <value>استدراكي</value>
+  </data>
+  <data name="SelectStudent">
+    <value>اختر طالبا</value>
+  </data>
+  <data name="SelectModule">
+    <value>اختر وحدة</value>
+  </data>
+  <data name="WrongModule">
+    <value>اختر وحدة من شعبة الطالب.</value>
+  </data>
+  <data name="YearError">
+    <value>أدخل سنتين متتاليتين مثل 2026-2027.</value>
+  </data>
+  <data name="GradeError">
+    <value>أدخل نقطة بين 0 و20 بمنزلتين عشريتين على الأكثر.</value>
+  </data>
+  <data name="StatusError">
+    <value>اختر حالة صحيحة.</value>
+  </data>
+  <data name="Duplicate">
+    <value>الطالب مسجل بالفعل في هذه الوحدة لهذه السنة.</value>
+  </data>
+  <data name="Check">
+    <value>تحقق من البيانات وحاول مجددا.</value>
+  </data>
+  <data name="Empty">
+    <value>لا توجد تسجيلات.</value>
+  </data>
+  <data name="NoModules">
+    <value>لا توجد وحدات في هذه الشعبة.</value>
+  </data>
+  <data name="Sync">
+    <value>استكمال التسجيلات</value>
+  </data>
+  <data name="Explain">
+    <value>تسجيل جميع الطلاب في وحدات شعبتهم لسنة {0}. ستضاف التسجيلات الناقصة فقط.</value>
+  </data>
+  <data name="Added">
+    <value>التسجيلات المضافة: {0}</value>
+  </data>
+  <data name="Locked">
+    <value>تعذر إتمام العملية للحفاظ على التسجيلات الحالية.</value>
+  </data>
+  <data name="Protected">
+    <value>هذا التسجيل محمي.</value>
+  </data>
+</root>

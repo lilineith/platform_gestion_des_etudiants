@@ -1,0 +1,45 @@
+@model GestionScolarite.Controllers.SaisieGroupe
+@using GestionScolarite.Controllers
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SaisieGroupe> T
+@{ ViewData["Title"] = T["Notes"].Value; }
+<partial name="_FiltresGroupe" model="Model" />
+@if (Model.Lignes.Count > 0)
+{
+    var notes = Model.Lignes.Where(i => i.Note.HasValue).Select(i => i.Note.GetValueOrDefault()).ToList();
+    var moyenne = notes.Count > 0 ? notes.Average().ToString("0.00") : "—";
+    <p>@T["Average"] <strong>@moyenne</strong> (@notes.Count / @Model.Lignes.Count)</p>
+    <p class="text-muted">@T["Hint"]</p>
+    <form id="saisie" asp-action="Enregistrer" method="post">
+        <input type="hidden" name="annee" value="@Model.Annee" />
+        <input type="hidden" name="filiereId" value="@Model.FiliereId" />
+        <input type="hidden" name="moduleId" value="@Model.ModuleId" />
+        <div class="table-responsive">
+        <table class="table table-striped align-middle">
+        <thead><tr>
+        @foreach (var k in new[]{"Student","Control","Exam","Resit","Final","Status","General","Recompute"}) { <th scope="col">@T[k]</th> }
+        </tr></thead>
+        <tbody>
+        @foreach (var i in Model.Lignes)
+        {
+            var id = i.InscriptionId;
+            var n = Model.Notes.GetValueOrDefault(id);
+            var nom = $"{i.Etudiant.Nom} {i.Etudiant.Prenom} (#{i.EtudiantId})";
+            var champs = new[] { ("c","Control",n?.Controle), ("e","Exam",n?.Examen), ("r","Resit",n?.Rattrapage) };
+            <tr><th scope="row">@nom</th>
+            @foreach (var (prefixe, titre, note) in champs)
+            {
+                var cle = prefixe + id;
+                var valeur = Context.Request.HasFormContentType && Context.Request.Form.ContainsKey(cle)
+                    ? Context.Request.Form[cle].ToString() : SaisieGroupe.Nombre(note);
+                <td><input class="form-control" style="min-width:5rem" dir="ltr" name="@cle" inputmode="decimal"
+                    value="@valeur" aria-label="@nom @T[titre]" /></td>
+            }
+            <td>@(i.Note?.ToString("0.00") ?? "—")</td>
+            <td>@T[i.Statut]</td>
+            <td>@Model.Moyennes.GetValueOrDefault(i.EtudiantId)</td>
+            <td><input type="checkbox" aria-label="@nom" name="@($"calcul{id}")" value="1" /></td></tr>
+        }
+        </tbody></table></div>
+        <button class="btn btn-primary">@T["Save"]</button>
+    </form>
+}

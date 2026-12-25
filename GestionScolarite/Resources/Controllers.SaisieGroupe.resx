@@ -1,0 +1,150 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Notes">
+    <value>Notes</value>
+  </data>
+  <data name="Attendance">
+    <value>Absences</value>
+  </data>
+  <data name="Year">
+    <value>Année</value>
+  </data>
+  <data name="Program">
+    <value>Filière</value>
+  </data>
+  <data name="Module">
+    <value>Module</value>
+  </data>
+  <data name="Session">
+    <value>Début de séance</value>
+  </data>
+  <data name="Show">
+    <value>Afficher</value>
+  </data>
+  <data name="Choose">
+    <value>Choisis une filière pour charger ses modules.</value>
+  </data>
+  <data name="Pick">
+    <value>Choisis un module.</value>
+  </data>
+  <data name="NoModules">
+    <value>Aucun module dans cette filière.</value>
+  </data>
+  <data name="Empty">
+    <value>Aucun étudiant inscrit pour cette sélection.</value>
+  </data>
+  <data name="Average">
+    <value>Moyenne des notes finales du groupe</value>
+  </data>
+  <data name="Hint">
+    <value>Après enregistrement, la note vaut 40 % du contrôle et 60 % de l’examen. Le rattrapage remplace l’examen. Coche Recalculer pour remplacer une note manuelle sans modifier les champs.</value>
+  </data>
+  <data name="Student">
+    <value>Étudiant</value>
+  </data>
+  <data name="Control">
+    <value>Contrôle</value>
+  </data>
+  <data name="Exam">
+    <value>Examen</value>
+  </data>
+  <data name="Resit">
+    <value>Rattrapage</value>
+  </data>
+  <data name="Final">
+    <value>Note finale</value>
+  </data>
+  <data name="Status">
+    <value>Statut</value>
+  </data>
+  <data name="Save">
+    <value>Enregistrer le groupe</value>
+  </data>
+  <data name="Inscrit">
+    <value>Inscrit</value>
+  </data>
+  <data name="Validé">
+    <value>Validé</value>
+  </data>
+  <data name="Non validé">
+    <value>Non validé</value>
+  </data>
+  <data name="Rattrapage">
+    <value>Rattrapage</value>
+  </data>
+  <data name="GradeError">
+    <value>Note de 0 à 20 avec deux décimales maximum.</value>
+  </data>
+  <data name="Conflict">
+    <value>Échec de l’enregistrement. Recharge la page et vérifie les données.</value>
+  </data>
+  <data name="Saved">
+    <value>Groupe enregistré.</value>
+  </data>
+  <data name="DateError">
+    <value>Choisis une séance qui a déjà commencé.</value>
+  </data>
+  <data name="State">
+    <value>Pointage</value>
+  </data>
+  <data name="Unmarked">
+    <value>Non renseigné</value>
+  </data>
+  <data name="P">
+    <value>Présent</value>
+  </data>
+  <data name="A">
+    <value>Absence non justifiée</value>
+  </data>
+  <data name="J">
+    <value>Absence justifiée</value>
+  </data>
+  <data name="Remove">
+    <value>Effacer le pointage</value>
+  </data>
+  <data name="New">
+    <value>Ouvrir la séance</value>
+  </data>
+  <data name="History">
+    <value>Historique des séances</value>
+  </data>
+  <data name="NoHistory">
+    <value>Aucune présence ou absence enregistrée.</value>
+  </data>
+  <data name="Reopen">
+    <value>Rouvrir</value>
+  </data>
+  <data name="All">
+    <value>Tous présents (cases vides)</value>
+  </data>
+  <data name="Totals">
+    <value>Absences non justifiées / justifiées</value>
+  </data>
+  <data name="BadWeight">
+    <value>Coefficient invalide</value>
+  </data>
+  <data name="ResitError">
+    <value>Module déjà validé. Efface la note de rattrapage.</value>
+  </data>
+  <data name="Incomplete">
+    <value>Renseigne le contrôle et l’examen pour calculer la note finale.</value>
+  </data>
+  <data name="General">
+    <value>Moyenne pondérée (modules notés / total)</value>
+  </data>
+  <data name="Recompute">
+    <value>Recalculer</value>
+  </data>
+</root>

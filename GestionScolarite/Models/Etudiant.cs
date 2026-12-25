@@ -32,4 +32,12 @@ public partial class Etudiant
     [ForeignKey("FiliereId")]
     [InverseProperty("Etudiants")]
     public virtual Filiere Filiere { get; set; } = null!;
+
+    // AJOUTÉ : inscriptions de l'étudiant aux modules.
+    [InverseProperty("Etudiant")]
+    public virtual ICollection<InscriptionModule>
+        InscriptionModules
+    { get; set; }
+        = new List<InscriptionModule>();
+
 }
