@@ -1,0 +1,37 @@
+@model EnseignantViewModel
+@{ ViewData["Title"] = Prof["Add"].Value; }
+<h1>@ViewData["Title"]</h1>
+<form method="post" asp-action="Create"  class="col-lg-7">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Nom" class="form-label">@Commun["LastName"]</label>
+        <input asp-for="Nom" class="form-control"  required />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Prenom" class="form-label">@Commun["FirstName"]</label>
+        <input asp-for="Prenom" class="form-control"  required />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label">@Commun["Email"]</label>
+        <input asp-for="Email" class="form-control"  required />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Telephone" class="form-label">@Commun["Phone"]</label>
+        <input asp-for="Telephone" class="form-control"  />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Specialite" class="form-label">@Prof["Subject"]</label>
+        <input asp-for="Specialite" class="form-control"  required />
+    </div>
+    <p>@Prof["Rules"]</p>
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label">@Commun["Password"]</label>
+        <input asp-for="Password" class="form-control" type="password" autocomplete="new-password" required />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Confirmation" class="form-label">@Prof["Confirm"]</label>
+        <input asp-for="Confirmation" class="form-control" type="password" autocomplete="new-password" required />
+    </div>
+    <button class="btn btn-primary">@Commun["Save"]</button>
+    <a asp-action="Index" class="btn btn-secondary">@Commun["Cancel"]</a>
+</form>

@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Account">
+    <value>Compte étudiant</value>
+  </data>
+  <data name="Open">
+    <value>Créer un compte</value>
+  </data>
+  <data name="Rules">
+    <value>8 à 128 caractères avec majuscule, minuscule, chiffre et caractère spécial.</value>
+  </data>
+  <data name="Confirm">
+    <value>Confirmer le mot de passe</value>
+  </data>
+  <data name="Mismatch">
+    <value>Saisis deux fois le même mot de passe.</value>
+  </data>
+  <data name="Duplicate">
+    <value>Cette adresse est déjà utilisée. Vérifie la fiche et les comptes existants.</value>
+  </data>
+  <data name="Invalid">
+    <value>Vérifie l’adresse électronique de la fiche.</value>
+  </data>
+  <data name="On">
+    <value>Actif</value>
+  </data>
+  <data name="Off">
+    <value>Désactivé</value>
+  </data>
+  <data name="Enable">
+    <value>Réactiver</value>
+  </data>
+  <data name="Disable">
+    <value>Désactiver</value>
+  </data>
+  <data name="Saved">
+    <value>Enregistrement effectué.</value>
+  </data>
+  <data name="Error">
+    <value>Opération impossible. Vérifie le compte et le journal de l’application.</value>
+  </data>
+  <data name="Conflict">
+    <value>La fiche a changé. Rouvre-la.</value>
+  </data>
+  <data name="Linked">
+    <value>Un compte existe déjà. Tu peux le désactiver.</value>
+  </data>
+  <data name="Mine">
+    <value>Mon dossier</value>
+  </data>
+  <data name="None">
+    <value>Aucune absence enregistrée.</value>
+  </data>
+  <data name="Empty">
+    <value>Aucune inscription enregistrée.</value>
+  </data>
+</root>

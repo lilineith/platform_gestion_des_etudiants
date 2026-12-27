@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Assign">
+    <value>إسناد الوحدات</value>
+  </data>
+  <data name="Mine">
+    <value>وحداتي</value>
+  </data>
+  <data name="Actions">
+    <value>الإجراءات</value>
+  </data>
+  <data name="Add">
+    <value>إسناد</value>
+  </data>
+  <data name="Remove">
+    <value>إلغاء الإسناد</value>
+  </data>
+  <data name="Assigned">
+    <value>مسندة</value>
+  </data>
+  <data name="Confirm">
+    <value>تأكيد الإلغاء</value>
+  </data>
+  <data name="Inactive">
+    <value>أعد تفعيل الحساب لإسناد الوحدات.</value>
+  </data>
+  <data name="Empty">
+    <value>لا توجد وحدات لهذه السنة.</value>
+  </data>
+  <data name="Back">
+    <value>العودة إلى الأساتذة</value>
+  </data>
+  <data name="Saved">
+    <value>تم حفظ الإسنادات.</value>
+  </data>
+  <data name="Conflict">
+    <value>تغيرت البيانات. راجع القائمة.</value>
+  </data>
+</root>

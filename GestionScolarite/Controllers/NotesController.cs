@@ -5,10 +5,8 @@ using GestionScolarite.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
-using Microsoft.AspNetCore.Authorization;
-namespace GestionScolarite.Controllers;
 
-[Authorize(Roles = "Admin")]
+namespace GestionScolarite.Controllers;
 
 public class NotesController(ScolariteContext contexte, TranslationService service,
     IStringLocalizer<SaisieGroupe> messages) : GroupeController(contexte,service,messages)
@@ -26,7 +24,7 @@ public class NotesController(ScolariteContext contexte, TranslationService servi
                 .ToDictionaryAsync(n => n.InscriptionId);
         // Moyenne individuelle de la filière pour cette année uniquement.
         var etudiants = g.Lignes.Select(i => i.EtudiantId).ToList();
-        if (etudiants.Count > 0)
+        if (User.IsInRole("Admin") && etudiants.Count > 0)
         {
             var resultats = await contexte.InscriptionModules.AsNoTracking()
                 .Where(i => etudiants.Contains(i.EtudiantId) && i.AnneeUniversitaire == g.Annee

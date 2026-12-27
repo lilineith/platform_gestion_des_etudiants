@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Account">
+    <value>حساب الطالب</value>
+  </data>
+  <data name="Open">
+    <value>إنشاء حساب</value>
+  </data>
+  <data name="Rules">
+    <value>من 8 إلى 128 حرفًا مع حرف كبير وحرف صغير ورقم ورمز خاص.</value>
+  </data>
+  <data name="Confirm">
+    <value>تأكيد كلمة المرور</value>
+  </data>
+  <data name="Mismatch">
+    <value>أدخل كلمة المرور نفسها مرتين.</value>
+  </data>
+  <data name="Duplicate">
+    <value>هذا البريد مستخدم. تحقق من بيانات الطالب والحسابات الموجودة.</value>
+  </data>
+  <data name="Invalid">
+    <value>تحقق من البريد الإلكتروني للطالب.</value>
+  </data>
+  <data name="On">
+    <value>نشط</value>
+  </data>
+  <data name="Off">
+    <value>معطل</value>
+  </data>
+  <data name="Enable">
+    <value>إعادة التفعيل</value>
+  </data>
+  <data name="Disable">
+    <value>تعطيل</value>
+  </data>
+  <data name="Saved">
+    <value>تم الحفظ.</value>
+  </data>
+  <data name="Error">
+    <value>تعذر إتمام العملية. تحقق من الحساب وسجل التطبيق.</value>
+  </data>
+  <data name="Conflict">
+    <value>تغيرت البيانات. أعد فتح الملف.</value>
+  </data>
+  <data name="Linked">
+    <value>يوجد حساب بالفعل. يمكنك تعطيله.</value>
+  </data>
+  <data name="Mine">
+    <value>ملفي الدراسي</value>
+  </data>
+  <data name="None">
+    <value>لا يوجد غياب مسجل.</value>
+  </data>
+  <data name="Empty">
+    <value>لا يوجد تسجيل.</value>
+  </data>
+</root>

@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Current">
+    <value>كلمة المرور الحالية</value>
+  </data>
+  <data name="New">
+    <value>كلمة المرور الجديدة</value>
+  </data>
+  <data name="Confirm">
+    <value>تأكيد كلمة المرور الجديدة</value>
+  </data>
+  <data name="Rules">
+    <value>املأ جميع الحقول. يجب أن تتكون كلمة المرور الجديدة من 8 إلى 128 حرفًا وتتضمن حرفًا كبيرًا وحرفًا صغيرًا ورقمًا ورمزًا خاصًا.</value>
+  </data>
+  <data name="Wrong">
+    <value>كلمة المرور الحالية غير صحيحة.</value>
+  </data>
+  <data name="Mismatch">
+    <value>تأكيد كلمة المرور غير مطابق.</value>
+  </data>
+  <data name="Same">
+    <value>اختر كلمة مرور مختلفة عن السابقة.</value>
+  </data>
+  <data name="Error">
+    <value>تعذر الحفظ. سجل الدخول مجددًا ثم أعد المحاولة.</value>
+  </data>
+  <data name="Success">
+    <value>تم تغيير كلمة المرور دون إنهاء الجلسة.</value>
+  </data>
+</root>

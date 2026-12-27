@@ -1,0 +1,52 @@
+@model GestionScolarite.Controllers.AffectationsVue
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.AffectationsController> T
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.SaisieGroupe> G
+@{ ViewData["Title"] = T[Model.Gestion ? "Assign" : "Mine"].Value; }
+<h1>@ViewData["Title"]</h1>
+<p class="lead">@Model.Nom</p>
+@if (TempData["Lien"] is string msg) { <p class="alert alert-info">@msg</p> }
+@if (!Model.Actif) { <p class="alert alert-warning">@T["Inactive"]</p> }
+<form method="get" class="d-flex align-items-center gap-2 mb-3">
+    @if (Model.Gestion) { <input type="hidden" name="id" value="@Model.Id" /> }
+    <label for="annee">@G["Year"]</label>
+    <select class="form-select w-auto" name="annee" id="annee">
+        @foreach (var a in Model.Annees) { <option value="@a" selected="@(a==Model.Annee)">@a</option> }
+    </select>
+    <button class="btn btn-primary">@G["Show"]</button>
+</form>
+<div class="table-responsive">
+<table class="table align-middle">
+<thead><tr><th>@G["Program"]</th><th>@G["Module"]</th><th>@T["Actions"]</th></tr></thead>
+<tbody>
+@foreach (var m in Model.Modules)
+{
+    var lie = Model.Affectes.Contains(m.ModuleId);
+    <tr><td>@m.Filiere.Nom</td><td>@m.Intitule</td><td>
+    @if (Model.Gestion)
+    {
+        <form method="post" asp-action="Modifier" asp-route-id="@Model.Id">
+            <input type="hidden" name="moduleId" value="@m.ModuleId" />
+            <input type="hidden" name="annee" value="@Model.Annee" />
+            <input type="hidden" name="ajouter" value="@(lie ? "false" : "true")" />
+            @if (lie)
+            {
+                <details><summary class="text-success">@T["Assigned"] · @T["Remove"]</summary>
+                <button class="btn btn-sm btn-outline-danger mt-2">@T["Confirm"]</button></details>
+            }
+            else if (Model.Actif) { <button class="btn btn-sm btn-outline-primary">@T["Add"]</button> }
+        </form>
+    }
+    else
+    {
+        @foreach (var c in new[] {"Notes","Absences"})
+        {
+            <a asp-controller="@c" asp-action="Index" asp-route-filiereId="@m.FiliereId"
+               asp-route-moduleId="@m.ModuleId" asp-route-annee="@Model.Annee"
+               class="btn btn-sm btn-outline-primary">@G[c=="Notes" ? "Notes" : "Attendance"]</a>
+        }
+    }
+    </td></tr>
+}
+@if (Model.Modules.Count==0) { <tr><td colspan="3">@T["Empty"]</td></tr> }
+</tbody></table></div>
+@if (Model.Gestion) { <a asp-controller="Enseignants" asp-action="Index">@T["Back"]</a> }

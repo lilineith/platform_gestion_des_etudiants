@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="List">
+    <value>Teachers</value>
+  </data>
+  <data name="Add">
+    <value>Add a teacher</value>
+  </data>
+  <data name="Modify">
+    <value>Edit teacher</value>
+  </data>
+  <data name="Empty">
+    <value>No teachers registered.</value>
+  </data>
+  <data name="Subject">
+    <value>Specialty</value>
+  </data>
+  <data name="Status">
+    <value>Account status</value>
+  </data>
+  <data name="Active">
+    <value>Active</value>
+  </data>
+  <data name="Inactive">
+    <value>Disabled</value>
+  </data>
+  <data name="Enable">
+    <value>Reactivate account</value>
+  </data>
+  <data name="Disable">
+    <value>Disable account</value>
+  </data>
+  <data name="Confirm">
+    <value>Confirm password</value>
+  </data>
+  <data name="Mismatch">
+    <value>Enter the same password twice.</value>
+  </data>
+  <data name="Invalid">
+    <value>Check required fields, contact details and field lengths.</value>
+  </data>
+  <data name="Rules">
+    <value>At least 8 characters with uppercase, lowercase, a digit and a special character.</value>
+  </data>
+  <data name="Duplicate">
+    <value>Email already in use.</value>
+  </data>
+  <data name="Conflict">
+    <value>Data has changed. Reopen the record.</value>
+  </data>
+  <data name="Failed">
+    <value>Could not save. Reopen the form and check the data.</value>
+  </data>
+  <data name="Saved">
+    <value>Changes saved.</value>
+  </data>
+</root>

@@ -4,10 +4,9 @@ using GestionScolarite.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
-using Microsoft.AspNetCore.Authorization;
+
 namespace GestionScolarite.Controllers;
 
-[Authorize(Roles = "Admin")]
 public class AbsencesController(ScolariteContext contexte, TranslationService service,
     IStringLocalizer<SaisieGroupe> messages) : GroupeController(contexte,service,messages)
 {
@@ -16,9 +15,9 @@ public class AbsencesController(ScolariteContext contexte, TranslationService se
         var g = await Charger(filiereId,moduleId,annee,seance);
         if (g.Lignes.Count == 0) return g;
         // L'historique reste visible avant la sélection d'une séance.
+        var groupeIds = g.Lignes.Select(i => i.InscriptionId).ToList();
         g.Historique = await contexte.PresencesSuivi.AsNoTracking()
-            .Where(p => contexte.InscriptionModules.Any(i => i.InscriptionId == p.InscriptionId
-                && i.AnneeUniversitaire == g.Annee && i.ModuleId == g.ModuleId))
+            .Where(p => groupeIds.Contains(p.InscriptionId))
             .OrderByDescending(p => p.Seance).ToListAsync();
         if (string.IsNullOrWhiteSpace(seance) && HttpMethods.IsGet(Request.Method)) return g;
         if (!DateTime.TryParseExact(seance,"yyyy-MM-ddTHH:mm",CultureInfo.InvariantCulture,

@@ -1,249 +1,116 @@
-﻿@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.SaisieGroupe> GroupeTexte
-@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.SharedResource> Localizer
 @using System.Globalization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.SaisieGroupe> GroupeTexte
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.SharedResource> Localizer
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.EnseignantsController> MenuProf
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.AffectationsController> Affect
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.EtudiantsController> MenuEtudiant
 
 @{
-    // Récupérer la langue actuellement sélectionnée.
-    var currentCulture = CultureInfo.CurrentUICulture.Name;
-
-    // SUPPRIMÉ : returnUrl est maintenant géré
-    // dans _LanguagePartial.cshtml.
+    // Langue et r�les du compte connect�.
+    var culture = CultureInfo.CurrentUICulture;
+    bool connecte = User.Identity?.IsAuthenticated == true;
+    bool admin = connecte && User.IsInRole("Admin");
+    bool prof = connecte && User.IsInRole("Enseignant");
+    bool etudiant = connecte && User.IsInRole("Etudiant");
 }
-
 <!DOCTYPE html>
-
-@* Adapter automatiquement le sens d'écriture selon la langue *@
-<html lang="@currentCulture"
-      dir="@(CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft
-          ? "rtl" : "ltr")">
-
+<html lang="@culture.Name" dir="@(culture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
 <head>
-
     <meta charset="utf-8" />
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0" />
-
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] - GestionScolarite</title>
-
     <script type="importmap"></script>
-
-    <link rel="stylesheet"
-          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-
-    <link rel="stylesheet"
-          href="~/css/site.css"
-          asp-append-version="true" />
-
-    <link rel="stylesheet"
-          href="~/GestionScolarite.styles.css"
-          asp-append-version="true" />
-
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/GestionScolarite.styles.css" asp-append-version="true" />
 </head>
-
 <body>
-
     <header>
-
-        <nav class="navbar navbar-expand-sm navbar-light
-            bg-white border-bottom box-shadow mb-3">
-
+        <nav class="navbar navbar-expand-xl navbar-light bg-white border-bottom shadow-sm mb-3">
             <div class="container-fluid">
-
-                @* Nom de l'application *@
-                <a class="navbar-brand"
-                   asp-area=""
-                   asp-controller="Home"
-                   asp-action="Index">
-                    GestionScolarite
-                </a>
-
-                @* Menu responsive *@
-                <button class="navbar-toggler"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#navbarSupportedContent"
-                        aria-controls="navbarSupportedContent"
-                        aria-expanded="false"
-                        aria-label="Menu">
-
+                <a class="navbar-brand fw-bold text-primary" asp-controller="Home" asp-action="Index">GestionScolarite</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Menu">
                     <span class="navbar-toggler-icon"></span>
-
                 </button>
-
-                <div class="navbar-collapse collapse
-                    d-sm-inline-flex justify-content-between"
-                     id="navbarSupportedContent">
-
-                    <ul class="navbar-nav flex-grow-1">
-
-                        @* Traduction du menu Accueil *@
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Home"
-                               asp-action="Index">
-
-                                @Localizer["Home"]
-
-                            </a>
-                        </li>
-
-                        @* Traduction du menu Confidentialité *@
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Home"
-                               asp-action="Privacy">
-
-                                @Localizer["Privacy"]
-
-                            </a>
-                        </li>
-                        @if (User.Identity?.IsAuthenticated == true)
+                <div class="collapse navbar-collapse" id="menu">
+                    <div class="navbar-nav flex-grow-1 flex-wrap">
+                        <a class="nav-link" asp-controller="Home" asp-action="Index">@Localizer["Home"]</a>
+                        @if (admin)
                         {
-                            <div class="d-flex align-items-center gap-2">
+                            <a class="nav-link" asp-controller="Etudiants" asp-action="Index">@Localizer["Students"]</a>
+                            <a class="nav-link" asp-controller="Enseignants" asp-action="Index">@MenuProf["List"]</a>
+                            <a class="nav-link" asp-controller="Filieres" asp-action="Index">@Localizer["Programs"]</a>
+                            <a class="nav-link" asp-controller="Modules" asp-action="Index">@Localizer["Modules"]</a>
+                            <a class="nav-link" asp-controller="Notes" asp-action="Index">@GroupeTexte["Notes"]</a>
+                            <a class="nav-link" asp-controller="Absences" asp-action="Index">@GroupeTexte["Attendance"]</a>
+                        }
+                        else if (prof)
+                        {
+                            <a class="nav-link" asp-controller="Affectations" asp-action="MesModules">@Affect["Mine"]</a>
+                        }
+                        else if (etudiant)
+                        {
+                            <a class="nav-link" asp-controller="MonDossier" asp-action="Index">@MenuEtudiant["Mine"]</a>
+                        }
+                        <a class="nav-link" asp-controller="Home" asp-action="Privacy">@Localizer["Privacy"]</a>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <partial name="_LanguagePartial" />
+                        @if (connecte)
+                        {
+                            <div class="dropdown">
+                                <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><bdi>@User.Identity?.Name</bdi></button>
+                                <div class="dropdown-menu dropdown-menu-end">
+                                    @* Affichage du r�le traduit *@
+                                    @if (admin)
+                                    {
+                                        <span class="dropdown-item-text fw-bold text-primary">@Localizer["Admin"]</span>
+                                    }
+                                    else if (prof)
+                                    {
+                                        <span class="dropdown-item-text fw-bold text-success">@Localizer["Teacher"]</span>
+                                    }
+                                    else if (etudiant)
+                                    {
+                                        <span class="dropdown-item-text fw-bold text-info">@Localizer["Student"]</span>
+                                    }
 
-                                <span class="text-dark">
-                                    @User.Identity.Name
-                                </span>
+                                    <hr class="dropdown-divider" />
 
-                                <form asp-controller="Account"
-                                      asp-action="Logout"
-                                      method="post">
+                                    @* �tape 42 : modification du mot de passe pour les trois r�les *@
+                                    <a class="dropdown-item" asp-controller="MotDePasse" asp-action="Index">
+                                        @Localizer["ChangePassword"]
+                                    </a>
 
-                                    <button type="submit"
-                                            class="btn btn-outline-danger">
+                                    <hr class="dropdown-divider" />
 
-                                        @Localizer["Logout"]
-
-                                    </button>
-
-                                </form>
-
+                                    @* D�connexion *@
+                                    <form method="post" asp-controller="Account" asp-action="Logout">
+                                        <button class="dropdown-item text-danger">@Localizer["Logout"]</button>
+                                    </form>
+                                </div>
                             </div>
                         }
                         else
                         {
-                            <a asp-controller="Account"
-                               asp-action="Login"
-                               class="btn btn-primary">
 
-                                @Localizer["Login"]
-
-                            </a>
+                            <a class="btn btn-primary" asp-controller="Account" asp-action="Login">@Localizer["Login"]</a>
                         }
-
-                        @* Traduction du menu Étudiants *@
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Etudiants"
-                               asp-action="Index">
-
-                                @Localizer["Students"]
-
-                            </a>
-                        </li>
-
-                        @* Traduction du menu Filières *@
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Filieres"
-                               asp-action="Index">
-
-                                @Localizer["Programs"]
-
-                            </a>
-                        </li>
-
-                        @* Traduction du menu Modules *@
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Modules"
-                               asp-action="Index">
-
-                                @Localizer["Modules"]
-
-                            </a>
-                        </li>
-                        @* AJOUTÉ : gestion des notes *@
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-controller="Notes"
-                               asp-action="Index">
-                                @GroupeTexte["Notes"]
-                            </a>
-                        </li>
-
-                        @* AJOUTÉ : gestion des absences *@
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-controller="Absences"
-                               asp-action="Index">
-                                @GroupeTexte["Attendance"]
-                            </a>
-                        </li>
-          
-
-                    </ul>
-
-                    @* MODIFIÉ : remplacer le formulaire complet
-                       par un appel à la vue partielle *@
-
-                    <partial name="_LanguagePartial" />
-
+                    </div>
                 </div>
-
             </div>
-
         </nav>
-
     </header>
-
-    @* Contenu dynamique des différentes vues *@
-    <div class="container">
-
-        <main role="main" class="pb-3">
-
-            @RenderBody()
-
-        </main>
-
-    </div>
-
-    @* Traduction du pied de page *@
+    <main class="container pb-3">@RenderBody()</main>
     <footer class="border-top footer text-muted">
-
         <div class="container">
-
             &copy; @DateTime.Now.Year - GestionScolarite -
-
-            <a asp-area=""
-               asp-controller="Home"
-               asp-action="Privacy">
-
-                @Localizer["Privacy"]
-
-            </a>
-
+            <a asp-controller="Home" asp-action="Privacy">@Localizer["Privacy"]</a>
         </div>
-
     </footer>
-
-    @* Chargement des bibliothèques JavaScript *@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js">
-    </script>
-
-    <script src="~/js/site.js"
-            asp-append-version="true">
-    </script>
-
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
-
 </body>
 </html>

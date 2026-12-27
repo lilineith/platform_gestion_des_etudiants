@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Assign">
+    <value>Affecter des modules</value>
+  </data>
+  <data name="Mine">
+    <value>Mes modules</value>
+  </data>
+  <data name="Actions">
+    <value>Actions</value>
+  </data>
+  <data name="Add">
+    <value>Affecter</value>
+  </data>
+  <data name="Remove">
+    <value>Retirer</value>
+  </data>
+  <data name="Assigned">
+    <value>Affecté</value>
+  </data>
+  <data name="Confirm">
+    <value>Confirmer le retrait</value>
+  </data>
+  <data name="Inactive">
+    <value>Compte désactivé. Réactivez-le pour ajouter un module.</value>
+  </data>
+  <data name="Empty">
+    <value>Aucun module pour cette année.</value>
+  </data>
+  <data name="Back">
+    <value>Retour aux enseignants</value>
+  </data>
+  <data name="Saved">
+    <value>Affectations enregistrées.</value>
+  </data>
+  <data name="Conflict">
+    <value>Données modifiées entre-temps. Vérifiez la liste.</value>
+  </data>
+</root>

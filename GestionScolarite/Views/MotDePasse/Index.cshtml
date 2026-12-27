@@ -1,0 +1,22 @@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.MotDePasseController> T
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.SharedResource> Commun
+@{ ViewData["Title"] = Commun["ChangePassword"].Value; }
+<div class="col-md-7 col-lg-5 mx-auto">
+    <h1 class="h3">@ViewData["Title"]</h1>
+    @if (TempData["PasswordOK"] is string msg)
+    {
+        <p class="alert alert-success" role="status">@msg</p>
+    }
+    <form asp-controller="MotDePasse" asp-action="Index" method="post" asp-antiforgery="true">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <label for="actuel" class="form-label">@T["Current"]</label>
+        <input type="password" class="form-control mb-3" id="actuel" name="actuel" autocomplete="current-password" required />
+        <label for="nouveau" class="form-label">@T["New"]</label>
+        <input type="password" class="form-control" id="nouveau" name="nouveau" autocomplete="new-password" aria-describedby="regles" minlength="8" maxlength="128" required />
+        <p id="regles" class="form-text">@T["Rules"]</p>
+        <label for="confirmation" class="form-label">@T["Confirm"]</label>
+        <input type="password" class="form-control mb-3" id="confirmation" name="confirmation" autocomplete="new-password" minlength="8" maxlength="128" required />
+        <button class="btn btn-primary">@Commun["Save"]</button>
+        <a class="btn btn-secondary" asp-controller="Home" asp-action="Index">@Commun["Cancel"]</a>
+    </form>
+</div>

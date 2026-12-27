@@ -16,7 +16,9 @@
         <div class="table-responsive">
         <table class="table table-striped align-middle">
         <thead><tr>
-        @foreach (var k in new[]{"Student","Control","Exam","Resit","Final","Status","General","Recompute"}) { <th scope="col">@T[k]</th> }
+        @foreach (var k in new[]{"Student","Control","Exam","Resit","Final","Status"}) { <th scope="col">@T[k]</th> }
+        @if (User.IsInRole("Admin")) { <th>@T["General"]</th> }
+        <th>@T["Recompute"]</th>
         </tr></thead>
         <tbody>
         @foreach (var i in Model.Lignes)
@@ -36,7 +38,7 @@
             }
             <td>@(i.Note?.ToString("0.00") ?? "—")</td>
             <td>@T[i.Statut]</td>
-            <td>@Model.Moyennes.GetValueOrDefault(i.EtudiantId)</td>
+            @if (User.IsInRole("Admin")) { <td>@Model.Moyennes.GetValueOrDefault(i.EtudiantId)</td> }
             <td><input type="checkbox" aria-label="@nom" name="@($"calcul{id}")" value="1" /></td></tr>
         }
         </tbody></table></div>

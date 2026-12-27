@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Current">
+    <value>Current password</value>
+  </data>
+  <data name="New">
+    <value>New password</value>
+  </data>
+  <data name="Confirm">
+    <value>Confirm new password</value>
+  </data>
+  <data name="Rules">
+    <value>Complete all fields. Use 8–128 characters with uppercase, lowercase, a digit and a special character.</value>
+  </data>
+  <data name="Wrong">
+    <value>Incorrect current password.</value>
+  </data>
+  <data name="Mismatch">
+    <value>The new passwords do not match.</value>
+  </data>
+  <data name="Same">
+    <value>Choose a different password.</value>
+  </data>
+  <data name="Error">
+    <value>Unable to save. Sign in again and retry.</value>
+  </data>
+  <data name="Success">
+    <value>Password changed. You are still signed in.</value>
+  </data>
+</root>

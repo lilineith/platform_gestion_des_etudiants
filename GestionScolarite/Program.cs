@@ -115,6 +115,14 @@ builder.Services.ConfigureApplicationCookie(options =>
 // Service existant de traduction SQL.
 builder.Services.AddScoped<TranslationService>();
 
+// AJOUTÉ : vérifier la validité des sessions
+// après la désactivation d'un compte.
+builder.Services.Configure<SecurityStampValidatorOptions>(
+    options =>
+    {
+        options.ValidationInterval = TimeSpan.Zero;
+    });
+
 var app = builder.Build();
 
 // AJOUTÉ : création automatique des rôles Identity.

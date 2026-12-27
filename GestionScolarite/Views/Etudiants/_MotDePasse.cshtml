@@ -1,0 +1,9 @@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.EtudiantsController> Espace
+<fieldset class="mb-3">
+    <legend class="h5">@Espace["Account"]</legend>
+    <p class="text-muted">@Espace["Rules"]</p>
+    <label for="secret">@Localizer["Password"]</label>
+    <input class="form-control mb-2" type="password" name="secret" id="secret" autocomplete="new-password" required minlength="8" maxlength="128" />
+    <label for="confirmation">@Espace["Confirm"]</label>
+    <input class="form-control" type="password" name="confirmation" id="confirmation" autocomplete="new-password" required minlength="8" maxlength="128" />
+</fieldset>

@@ -1,3 +1,4 @@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.EtudiantsController> Espace
 @model IEnumerable<GestionScolarite.Models.Etudiant>
 
 @{
@@ -15,6 +16,9 @@
     </a>
 </p>
 
+@if (TempData["CompteInfo"] is string info) { <p class="alert alert-info">@info</p> }
+@{ var comptes = (Dictionary<string,bool>)ViewData["Comptes"]!; }
+<div class="table-responsive">
 <table class="table">
     <thead>
         <tr>
@@ -44,6 +48,9 @@
             </th>
 
             @* AJOUTÉ : traduction du titre de la colonne Actions *@
+            <th>
+                @Espace["Account"]
+            </th>
             <th>
                 @Localizer["Actions"]
             </th>
@@ -80,6 +87,21 @@
 
                 @* MODIFIÉ : traduction des boutons d'action *@
                 <td>
+                    @if (item.UserId == null)
+                    {
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Compte" asp-route-id="@item.EtudiantId">@Espace["Open"]</a>
+                    }
+                    else if (comptes.TryGetValue(item.UserId, out var actif))
+                    {
+                        <strong>@(actif ? Espace["On"] : Espace["Off"])</strong>
+                        <form method="post" asp-action="Etat" asp-route-id="@item.EtudiantId">
+                            <input type="hidden" name="activer" value="@(actif ? "false" : "true")" />
+                            <button class="btn btn-sm btn-outline-secondary">@(actif ? Espace["Disable"] : Espace["Enable"])</button>
+                        </form>
+                    }
+                    else { <span>@Espace["Error"]</span> }
+                </td>
+                <td>
                     <a asp-action="Edit"
                        asp-route-id="@item.EtudiantId">
                         @Localizer["Edit"]
@@ -90,12 +112,16 @@
                         @Localizer["Details"]
                     </a> |
 
+                    @if (item.UserId == null)
+                    {
                     <a asp-action="Delete"
                        asp-route-id="@item.EtudiantId">
                         @Localizer["Delete"]
                     </a>
+                    }
                 </td>
             </tr>
         }
     </tbody>
 </table>
+</div>

@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Assign">
+    <value>Assign modules</value>
+  </data>
+  <data name="Mine">
+    <value>My modules</value>
+  </data>
+  <data name="Actions">
+    <value>Actions</value>
+  </data>
+  <data name="Add">
+    <value>Assign</value>
+  </data>
+  <data name="Remove">
+    <value>Remove</value>
+  </data>
+  <data name="Assigned">
+    <value>Assigned</value>
+  </data>
+  <data name="Confirm">
+    <value>Confirm removal</value>
+  </data>
+  <data name="Inactive">
+    <value>Reactivate this account to assign modules.</value>
+  </data>
+  <data name="Empty">
+    <value>No modules for this year.</value>
+  </data>
+  <data name="Back">
+    <value>Back to teachers</value>
+  </data>
+  <data name="Saved">
+    <value>Assignments saved.</value>
+  </data>
+  <data name="Conflict">
+    <value>Data changed. Check the list.</value>
+  </data>
+</root>

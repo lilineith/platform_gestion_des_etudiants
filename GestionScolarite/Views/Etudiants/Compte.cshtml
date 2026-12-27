@@ -1,0 +1,12 @@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.EtudiantsController> Espace
+@model GestionScolarite.Models.Etudiant
+@{ ViewData["Title"] = Espace["Open"].Value; }
+<h1>@Espace["Open"]</h1>
+<p>@Model.Nom @Model.Prenom · <bdi>@Model.Email</bdi></p>
+<form method="post" asp-action="Compte" asp-route-id="@Model.EtudiantId" class="col-md-6">
+    <input type="hidden" name="emailAffiche" value="@Model.Email" />
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <partial name="_MotDePasse" />
+    <button class="btn btn-primary">@Espace["Open"]</button>
+    <a asp-action="Index" class="btn btn-link">@Localizer["Cancel"]</a>
+</form>

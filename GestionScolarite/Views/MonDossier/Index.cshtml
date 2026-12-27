@@ -1,0 +1,56 @@
+@model GestionScolarite.Controllers.DossierPersonnel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.EtudiantsController> Espace
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.SaisieGroupe> G
+@{
+    ViewData["Title"] = Espace["Mine"].Value;
+    string Note(decimal? valeur) => valeur?.ToString("0.00") ?? "—";
+}
+<h1>@ViewData["Title"]</h1>
+<p class="lead">@Model.Nom</p>
+@if (Model.Annees.Count == 0)
+{
+    <p>@Espace["Empty"]</p>
+}
+else
+{
+    <form method="get" class="d-flex gap-2 align-items-center mb-3">
+        <label for="annee">@G["Year"]</label>
+        <select class="form-select w-auto" name="annee" id="annee">
+            @foreach (var a in Model.Annees) { <option selected="@(a==Model.Annee)" value="@a">@a</option> }
+        </select>
+        <button class="btn btn-primary">@G["Show"]</button>
+    </form>
+    @foreach (var groupe in Model.Lignes.GroupBy(i=>i.Module.FiliereId))
+    {
+        var notes = groupe.Where(i=>i.Note.HasValue).ToList();
+        var poids = notes.Sum(i=>i.Module.Coefficient);
+        var moyenne = notes.Any(i=>i.Module.Coefficient<=0) ? G["BadWeight"].Value :
+            poids==0 ? "—" : Note(notes.Sum(i=>i.Note.GetValueOrDefault()*i.Module.Coefficient)/poids);
+        <h2 class="h4">@groupe.First().Module.Filiere.Nom</h2>
+        <p>@G["General"] <strong>@moyenne</strong> (@notes.Count / @groupe.Count())</p>
+        <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th>@G["Module"]</th><th>@Localizer["Coefficient"]</th>
+            @foreach (var k in new[]{"Control","Exam","Resit","Final","Status","Totals"}) { <th>@G[k]</th> }
+            </tr></thead>
+            <tbody>
+            @foreach (var i in groupe)
+            {
+                var n=Model.Notes.GetValueOrDefault(i.InscriptionId);
+                var abs=Model.Absences.Where(a=>a.InscriptionId==i.InscriptionId).ToList();
+                <tr><th>@i.Module.Intitule</th><td>@i.Module.Coefficient</td>
+                    <td>@Note(n?.Controle)</td><td>@Note(n?.Examen)</td><td>@Note(n?.Rattrapage)</td>
+                    <td>@Note(i.Note)</td><td>@G[i.Statut]</td>
+                    <td>@(abs.Count(a=>a.Etat=="A")) / @(abs.Count(a=>a.Etat=="J"))</td></tr>
+            }
+            </tbody>
+        </table></div>
+    }
+    <h2 class="h4">@G["Attendance"]</h2>
+    @if (Model.Absences.Count==0) { <p>@Espace["None"]</p> }
+    @foreach (var a in Model.Absences)
+    {
+        var ligne=Model.Lignes.First(i=>i.InscriptionId==a.InscriptionId);
+        <p>@a.Seance.ToString("g") · @ligne.Module.Intitule · @G[a.Etat]</p>
+    }
+}

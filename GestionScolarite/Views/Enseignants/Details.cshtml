@@ -1,0 +1,18 @@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.AffectationsController> Affect
+@model EnseignantViewModel
+@{ ViewData["Title"] = Commun["Details"].Value; }
+<h1>@Model.Nom @Model.Prenom</h1>
+<p><a class="btn btn-primary" asp-controller="Affectations" asp-action="Index" asp-route-id="@Model.EnseignantId">@Affect["Assign"]</a></p>
+<dl>
+    <dt>@Commun["Email"]</dt><dd><bdi>@Model.Email</bdi></dd>
+    <dt>@Commun["Phone"]</dt><dd><bdi>@(Model.Telephone ?? "—")</bdi></dd>
+    <dt>@Prof["Subject"]</dt><dd>@Model.Specialite</dd>
+    <dt>@Prof["Status"]</dt><dd>@(Model.EstActif ? Prof["Active"] : Prof["Inactive"])</dd>
+</dl>
+<form method="post" asp-action="Etat" asp-route-id="@Model.EnseignantId" class="d-flex gap-2 flex-wrap">
+    <input type="hidden" asp-for="Version" />
+    <input type="hidden" name="actif" value="@(Model.EstActif ? "false" : "true")" />
+    <button class="btn @(Model.EstActif ? "btn-outline-danger" : "btn-success")">@(Model.EstActif ? Prof["Disable"] : Prof["Enable"])</button>
+    <a asp-action="Edit" asp-route-id="@Model.EnseignantId" class="btn btn-primary">@Commun["Edit"]</a>
+    <a asp-action="Index" class="btn btn-secondary">@Commun["BackToList"]</a>
+</form>

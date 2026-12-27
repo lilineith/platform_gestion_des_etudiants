@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -10,6 +10,10 @@ namespace GestionScolarite.Models;
 [Index("Email", Name = "UQ__Etudiant__A9D10534F38CF5E2", IsUnique = true)]
 public partial class Etudiant
 {
+    // Liaison facultative pour les fiches créées avant Identity.
+    [StringLength(450), ConcurrencyCheck]
+    public string? UserId { get; set; }
+
     [Key]
     public int EtudiantId { get; set; }
 

@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="List">
+    <value>Enseignants</value>
+  </data>
+  <data name="Add">
+    <value>Ajouter un enseignant</value>
+  </data>
+  <data name="Modify">
+    <value>Modifier un enseignant</value>
+  </data>
+  <data name="Empty">
+    <value>Aucun enseignant enregistré.</value>
+  </data>
+  <data name="Subject">
+    <value>Spécialité</value>
+  </data>
+  <data name="Status">
+    <value>État du compte</value>
+  </data>
+  <data name="Active">
+    <value>Actif</value>
+  </data>
+  <data name="Inactive">
+    <value>Désactivé</value>
+  </data>
+  <data name="Enable">
+    <value>Réactiver le compte</value>
+  </data>
+  <data name="Disable">
+    <value>Désactiver le compte</value>
+  </data>
+  <data name="Confirm">
+    <value>Confirmer le mot de passe</value>
+  </data>
+  <data name="Mismatch">
+    <value>Saisis deux fois le même mot de passe.</value>
+  </data>
+  <data name="Invalid">
+    <value>Vérifie les champs obligatoires, les coordonnées et la longueur des champs.</value>
+  </data>
+  <data name="Rules">
+    <value>Au moins 8 caractères avec une majuscule, une minuscule, un chiffre et un caractère spécial.</value>
+  </data>
+  <data name="Duplicate">
+    <value>Cette adresse est déjà utilisée.</value>
+  </data>
+  <data name="Conflict">
+    <value>Ces données ont changé. Rouvre la fiche.</value>
+  </data>
+  <data name="Failed">
+    <value>Enregistrement impossible. Rouvre le formulaire et vérifie les données.</value>
+  </data>
+  <data name="Saved">
+    <value>Modifications enregistrées.</value>
+  </data>
+</root>

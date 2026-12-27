@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Current">
+    <value>Mot de passe actuel</value>
+  </data>
+  <data name="New">
+    <value>Nouveau mot de passe</value>
+  </data>
+  <data name="Confirm">
+    <value>Confirmer le nouveau mot de passe</value>
+  </data>
+  <data name="Rules">
+    <value>Remplis tous les champs. Le nouveau mot de passe doit contenir 8 à 128 caractères, dont une majuscule, une minuscule, un chiffre et un caractère spécial.</value>
+  </data>
+  <data name="Wrong">
+    <value>Mot de passe actuel incorrect.</value>
+  </data>
+  <data name="Mismatch">
+    <value>La confirmation ne correspond pas au nouveau mot de passe.</value>
+  </data>
+  <data name="Same">
+    <value>Choisis un mot de passe différent du précédent.</value>
+  </data>
+  <data name="Error">
+    <value>Modification impossible. Reconnecte-toi et réessaie.</value>
+  </data>
+  <data name="Success">
+    <value>Mot de passe modifié. Ta session reste ouverte.</value>
+  </data>
+</root>
