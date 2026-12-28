@@ -42,6 +42,7 @@
                             <a class="nav-link" asp-controller="Modules" asp-action="Index">@Localizer["Modules"]</a>
                             <a class="nav-link" asp-controller="Notes" asp-action="Index">@GroupeTexte["Notes"]</a>
                             <a class="nav-link" asp-controller="Absences" asp-action="Index">@GroupeTexte["Attendance"]</a>
+                            <a class="nav-link" asp-controller="Statistiques" asp-action="Index">Statistiques</a>
                         }
                         else if (prof)
                         {
@@ -77,12 +78,10 @@
 
                                     <hr class="dropdown-divider" />
 
-                                    @* Étape 43 : profil utilisateur *@
                                     <a class="dropdown-item" asp-controller="Account" asp-action="Profil">
                                         @Localizer["MyProfile"]
                                     </a>
 
-                                    @* Étape 42 : modification du mot de passe *@
                                     <a class="dropdown-item" asp-controller="MotDePasse" asp-action="Index">
                                         @Localizer["ChangePassword"]
                                     </a>

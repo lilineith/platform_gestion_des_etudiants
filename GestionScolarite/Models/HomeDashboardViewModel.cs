@@ -1,3 +1,4 @@
+using System.Globalization;
 using GestionScolarite.Services;
 
 namespace GestionScolarite.Models;
@@ -27,4 +28,19 @@ public sealed class HomeDashboardViewModel
     public MoyenneResultat? MaMoyenne { get; init; }
     public int? MesAbsencesNonJustifiees { get; init; }
     public int? MesAbsencesJustifiees { get; init; }
+
+    public string MaMoyenneTexte
+    {
+        get
+        {
+            if (MaMoyenne == null) return "—";
+            if (MaMoyenne.CoefficientInvalide) return "Coefficient invalide";
+
+            var m = MaMoyenne.Moyenne.HasValue
+                ? MaMoyenne.Moyenne.Value.ToString("0.00", CultureInfo.InvariantCulture)
+                : "—";
+
+            return $"{m} ({MaMoyenne.ModulesNotes}/{MaMoyenne.ModulesTotal})";
+        }
+    }
 }

@@ -1,0 +1,163 @@
+@model GestionScolarite.Models.StatistiquesViewModel
+@{
+    ViewData["Title"] = "Statistiques";
+}
+
+<h1 class="mb-3">Statistiques</h1>
+
+<form method="get" class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="annee" class="form-label">Année universitaire</label>
+                <select id="annee" name="annee" class="form-select">
+                    @foreach (var a in Model.Annees)
+                    {
+                        <option value="@a" selected="@(a == Model.Annee ? "selected" : null)">@a</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="filiereId" class="form-label">Filière</label>
+                <select id="filiereId" name="filiereId" class="form-select">
+                    <option value="">Toutes les filières</option>
+                    @foreach (var f in Model.Filieres)
+                    {
+                        <option value="@f.FiliereId" selected="@(Model.FiliereId == f.FiliereId ? "selected" : null)">@f.Nom</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="moduleId" class="form-label">Module</label>
+                <select id="moduleId" name="moduleId" class="form-select">
+                    <option value="">Tous les modules</option>
+                    @foreach (var m in Model.Modules)
+                    {
+                        <option value="@m.ModuleId" selected="@(Model.ModuleId == m.ModuleId ? "selected" : null)">@m.Intitule</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Filtrer</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Réinitialiser</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Inscriptions (@Model.Annee)</div>
+                <div class="fs-3 fw-bold text-primary">@Model.TotalInscriptions</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Notes saisies / manquantes</div>
+                <div class="fs-4 fw-bold text-primary">@Model.NotesSaisies / @Model.NotesManquantes</div>
+                <div class="small text-muted">Une note manquante n'est pas comptée comme 0</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Moyenne pondérée globale</div>
+                <div class="fs-4 fw-bold text-primary">@Model.MoyenneGlobale</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Présences : P / A / J</div>
+                <div class="fs-4 fw-bold text-primary">@Model.AbsencesP / @Model.AbsencesA / @Model.AbsencesJ</div>
+                <div class="small text-muted">P = présent, A = non justifiée, J = justifiée</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h4 mb-3">Par filière</h2>
+<div class="table-responsive mb-4">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Filière</th>
+                <th class="text-center">Inscriptions</th>
+                <th class="text-center">Notes saisies</th>
+                <th class="text-center">Notes manquantes</th>
+                <th class="text-center">Moyenne pondérée</th>
+                <th class="text-center">Absences A</th>
+                <th class="text-center">Absences J</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var f in Model.ParFiliere)
+        {
+            <tr>
+                <td>@f.FiliereNom</td>
+                <td class="text-center">@f.Inscriptions</td>
+                <td class="text-center">@f.NotesSaisies</td>
+                <td class="text-center">@f.NotesManquantes</td>
+                <td class="text-center">@f.Moyenne</td>
+                <td class="text-center">@f.AbsencesA</td>
+                <td class="text-center">@f.AbsencesJ</td>
+            </tr>
+        }
+        @if (!Model.ParFiliere.Any())
+        {
+            <tr>
+                <td colspan="7" class="text-center text-muted">Aucune donnée pour ces filtres.</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<h2 class="h4 mb-3">Par module</h2>
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Module</th>
+                <th>Filière</th>
+                <th class="text-center">Coef.</th>
+                <th class="text-center">Inscrits</th>
+                <th class="text-center">Notes saisies</th>
+                <th class="text-center">Notes manquantes</th>
+                <th class="text-center">Moyenne module</th>
+                <th class="text-center">P</th>
+                <th class="text-center">A</th>
+                <th class="text-center">J</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var m in Model.ParModule)
+        {
+            <tr>
+                <td>@m.ModuleIntitule</td>
+                <td>@m.FiliereNom</td>
+                <td class="text-center">@m.Coefficient</td>
+                <td class="text-center">@m.Inscriptions</td>
+                <td class="text-center">@m.NotesSaisies</td>
+                <td class="text-center">@m.NotesManquantes</td>
+                <td class="text-center">@m.Moyenne</td>
+                <td class="text-center">@m.PresencesP</td>
+                <td class="text-center">@m.AbsencesA</td>
+                <td class="text-center">@m.AbsencesJ</td>
+            </tr>
+        }
+        @if (!Model.ParModule.Any())
+        {
+            <tr>
+                <td colspan="10" class="text-center text-muted">Aucune donnée pour ces filtres.</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
