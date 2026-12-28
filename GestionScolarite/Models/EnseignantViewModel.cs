@@ -12,6 +12,7 @@ public class EnseignantViewModel
     [Required, StringLength(100)] public string Specialite { get; set; } = "";
     public bool EstActif { get; set; }
     public string? Version { get; set; }
+    public string? UserId { get; set; }
     [DataType(DataType.Password)] public string? Password { get; set; }
     [DataType(DataType.Password)] public string? Confirmation { get; set; }
 }

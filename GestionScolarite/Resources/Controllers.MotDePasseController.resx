@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -7,36 +7,66 @@
     <value>2.0</value>
   </resheader>
   <resheader name="reader">
-    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <resheader name="writer">
-    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Current">
+  <data name="Current" xml:space="preserve">
     <value>Mot de passe actuel</value>
   </data>
-  <data name="New">
+  <data name="New" xml:space="preserve">
     <value>Nouveau mot de passe</value>
   </data>
-  <data name="Confirm">
-    <value>Confirmer le nouveau mot de passe</value>
+  <data name="Confirm" xml:space="preserve">
+    <value>Confirmation</value>
   </data>
-  <data name="Rules">
-    <value>Remplis tous les champs. Le nouveau mot de passe doit contenir 8 à 128 caractères, dont une majuscule, une minuscule, un chiffre et un caractère spécial.</value>
+  <data name="Rules" xml:space="preserve">
+    <value>8 caractères minimum, avec majuscules, minuscules, chiffres ou symboles.</value>
   </data>
-  <data name="Wrong">
+  <data name="Mismatch" xml:space="preserve">
+    <value>Les mots de passe ne correspondent pas.</value>
+  </data>
+  <data name="Same" xml:space="preserve">
+    <value>Le nouveau mot de passe doit être différent de l'actuel.</value>
+  </data>
+  <data name="Wrong" xml:space="preserve">
     <value>Mot de passe actuel incorrect.</value>
   </data>
-  <data name="Mismatch">
-    <value>La confirmation ne correspond pas au nouveau mot de passe.</value>
+  <data name="Error" xml:space="preserve">
+    <value>Une erreur est survenue.</value>
   </data>
-  <data name="Same">
-    <value>Choisis un mot de passe différent du précédent.</value>
+  <data name="Success" xml:space="preserve">
+    <value>Mot de passe modifié avec succès.</value>
   </data>
-  <data name="Error">
-    <value>Modification impossible. Reconnecte-toi et réessaie.</value>
+  <data name="GenerateResetLink" xml:space="preserve">
+    <value>Réinitialiser mot de passe</value>
   </data>
-  <data name="Success">
-    <value>Mot de passe modifié. Ta session reste ouverte.</value>
+  <data name="ResetLinkTitle" xml:space="preserve">
+    <value>Lien de réinitialisation</value>
+  </data>
+  <data name="CopyLink" xml:space="preserve">
+    <value>Copier le lien</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Copié !</value>
+  </data>
+  <data name="ResetLinkHelp" xml:space="preserve">
+    <value>Transmettez ce lien une seule fois au titulaire. Il expirera après usage.</value>
+  </data>
+  <data name="ResetTitle" xml:space="preserve">
+    <value>Nouveau mot de passe</value>
+  </data>
+  <data name="ResetBtn" xml:space="preserve">
+    <value>Enregistrer le mot de passe</value>
+  </data>
+  <data name="ResetSuccess" xml:space="preserve">
+    <value>Mot de passe réinitialisé avec succès. Vous pouvez vous connecter.</value>
+  </data>
+  <data name="InvalidResetLink" xml:space="preserve">
+    <value>Lien invalide, expiré ou déjà utilisé.</value>
+  </data>
+  <data name="MissingUser" xml:space="preserve">
+    <value>Utilisateur introuvable.</value>
   </data>
 </root>

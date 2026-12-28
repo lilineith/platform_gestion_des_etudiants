@@ -1,99 +1,258 @@
 ﻿@model GestionScolarite.Models.LoginViewModel
-
 @inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.SharedResource> Localizer
-
+@using System.Globalization
 @{
-    ViewData["Title"] = Localizer["Login"];
+    Layout = null;
+    var culture = CultureInfo.CurrentUICulture;
+    var selectedRole = ViewData["SelectedRole"] as string;
+    bool isStep2 = !string.IsNullOrEmpty(selectedRole);
+    var returnUrl = ViewData["ReturnUrl"] as string;
+
+    string T(string fr, string en, string ar) =>
+        culture.TwoLetterISOLanguageName switch { "en" => en, "ar" => ar, _ => fr };
 }
+<!DOCTYPE html>
+<html lang="@culture.Name" dir="@(culture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@T("Connexion", "Sign in", "تسجيل الدخول") - Portail</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        html,
+        body.login-page {
+            min-height: 100vh;
+            margin: 0;
+            background-color: #FFF1E8 !important;
+        }
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
+        body.login-page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
 
-        <div class="col-md-5">
+        .login-card {
+            width: 100%;
+            max-width: 460px;
+            background: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 6px 30px rgba(102, 0, 51, 0.10);
+            padding: 36px 40px 40px;
+        }
 
-            <div class="card shadow border-0 rounded-4">
+        .emsi-logo-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
 
-                <div class="card-body p-4">
+        .emsi-logo-wrap img {
+            max-height: 68px;
+            width: auto;
+        }
 
-                    <h2 class="text-center text-primary mb-3">
-                        GestionScolarite
-                    </h2>
+        .emsi-fallback {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: Arial, sans-serif;
+        }
 
-                    <h4 class="text-center mb-4">
-                        @Localizer["Login"]
-                    </h4>
+        .emsi-fallback .badge-box {
+            background: #4f6f52;
+            color: #fff;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 18px;
+        }
 
-                    <form asp-controller="Account"
-                          asp-action="Login"
-                          asp-route-returnUrl="@ViewData["ReturnUrl"]"
-                          method="post">
+        .emsi-fallback .emsi-text strong {
+            display: block;
+            color: #2f6b3b;
+            font-size: 13px;
+            line-height: 1.15;
+        }
 
-                        <div asp-validation-summary="ModelOnly"
-                             class="text-danger mb-3">
-                        </div>
+        .emsi-fallback .emsi-text small {
+            color: #555;
+            font-size: 10px;
+            letter-spacing: .4px;
+        }
 
-                        <div class="mb-3">
+        .login-title {
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.45rem;
+            color: #111;
+            margin-bottom: 24px;
+        }
 
-                            <label asp-for="Email"
-                                   class="form-label">
-                                @Localizer["Email"]
-                            </label>
+        .role-box {
+            background: #f3f4f6;
+            border-radius: 8px;
+            padding: 8px 14px 6px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid #9ca3af;
+        }
 
-                            <input asp-for="Email"
-                                   class="form-control"
-                                   autocomplete="username"
-                                   required />
+        .role-box label {
+            display: block;
+            font-size: .78rem;
+            color: #374151;
+            margin-bottom: 2px;
+        }
 
-                            <span asp-validation-for="Email"
-                                  class="text-danger">
-                            </span>
+        .role-box select {
+            border: none;
+            background: transparent;
+            width: 100%;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #111;
+            outline: none;
+            padding-bottom: 2px;
+            cursor: pointer;
+        }
 
-                        </div>
+        .btn-login-main {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 11px 16px;
+            font-weight: 700;
+            color: #111;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            transition: all .15s ease;
+        }
 
-                        <div class="mb-3">
+        .btn-login-main:hover {
+            background: #f9fafb;
+            border-color: #9ca3af;
+        }
 
-                            <label asp-for="Password"
-                                   class="form-label">
-                                @Localizer["Password"]
-                            </label>
+        .btn-login-primary {
+            width: 100%;
+            background: #660033;
+            border: 1px solid #660033;
+            border-radius: 8px;
+            padding: 11px 16px;
+            font-weight: 700;
+            color: #fff;
+        }
 
-                            <input asp-for="Password"
-                                   type="password"
-                                   class="form-control"
-                                   autocomplete="current-password"
-                                   required />
+        .btn-login-primary:hover {
+            background: #852C58;
+            border-color: #852C58;
+            color: #fff;
+        }
 
-                            <span asp-validation-for="Password"
-                                  class="text-danger">
-                            </span>
+        .back-role-link {
+            display: inline-block;
+            margin-top: 16px;
+            font-size: .9rem;
+            color: #660033;
+            text-decoration: none;
+        }
 
-                        </div>
-
-                        <div class="form-check mb-3">
-
-                            <input asp-for="RememberMe"
-                                   class="form-check-input" />
-
-                            <label asp-for="RememberMe"
-                                   class="form-check-label">
-                                @Localizer["RememberMe"]
-                            </label>
-
-                        </div>
-
-                        <button type="submit"
-                                class="btn btn-primary w-100">
-                            @Localizer["Login"]
-                        </button>
-
-                    </form>
-
-                </div>
+        .back-role-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body class="login-page">
+    <div class="login-card">
+        <div class="emsi-logo-wrap">
+            <img src="~/images/emsi-logo.png" alt="EMSI"
+                 onerror="this.style.display='none'; document.getElementById('emsi-fallback').style.display='flex';" />
+            <div id="emsi-fallback" class="emsi-fallback" style="display:none;">
+                <span class="badge-box">EMSI</span>
+                <span class="emsi-text">
+                    <strong>ECOLE MAROCAINE DES<br />SCIENCES DE L'INGENIEUR</strong>
+                    <small>Membre de HONORIS UNITED UNIVERSITIES</small>
+                </span>
             </div>
         </div>
-    </div>
-</div>
 
-@section Scripts {
+        <h1 class="login-title">@T("Connexion", "Sign in", "تسجيل الدخول")</h1>
+
+        @if (!isStep2)
+        {
+            <form method="get" asp-controller="Account" asp-action="Login">
+                @if (!string.IsNullOrEmpty(returnUrl))
+                {
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                }
+
+                <div class="role-box">
+                    <label for="roleSelect">@T("Type d'utilisateur*", "User type*", "نوع المستخدم*")</label>
+                    <select id="roleSelect" name="role">
+                        <option value="Etudiant">@T("Étudiant", "Student", "طالب")</option>
+                        <option value="Enseignant">@T("Enseignant", "Teacher", "أستاذ")</option>
+                        <option value="Admin">@T("Admin", "Admin", "مدير")</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-login-main">
+                    @T("Se connecter", "Sign in", "تسجيل الدخول")
+                </button>
+            </form>
+        }
+        else
+        {
+            <form asp-controller="Account" asp-action="Login" method="post" asp-antiforgery="true">
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <input type="hidden" name="role" value="@selectedRole" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+                <div class="role-box">
+                    <label for="roleDisplay">@T("Type d'utilisateur*", "User type*", "نوع المستخدم*")</label>
+                    <select id="roleDisplay"
+                            onchange="var u='@Url.Action("Login", "Account")?role='+encodeURIComponent(this.value); var r='@returnUrl'; if(r) u+='&returnUrl='+encodeURIComponent(r); window.location=u;">
+                        <option value="Etudiant" selected="@(selectedRole == "Etudiant" ? "selected" : null)">@T("Étudiant", "Student", "طالب")</option>
+                        <option value="Enseignant" selected="@(selectedRole == "Enseignant" ? "selected" : null)">@T("Enseignant", "Teacher", "أستاذ")</option>
+                        <option value="Admin" selected="@(selectedRole == "Admin" ? "selected" : null)">@T("Admin", "Admin", "مدير")</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label">@Localizer["Email"]</label>
+                    <input asp-for="Email" class="form-control" autocomplete="username" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label">@Localizer["Password"]</label>
+                    <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label">@Localizer["RememberMe"]</label>
+                </div>
+
+                <button type="submit" class="btn-login-primary">
+                    @T("Se connecter", "Sign in", "تسجيل الدخول")
+                </button>
+
+                <div class="text-center">
+                    <a class="back-role-link"
+                       asp-controller="Account" asp-action="Login"
+                       asp-route-returnUrl="@returnUrl">
+                        ← @T("Changer de type d'utilisateur", "Change user type", "تغيير نوع المستخدم")
+                    </a>
+                </div>
+            </form>
+        }
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <partial name="_ValidationScriptsPartial" />
-}
+</body>
+</html>

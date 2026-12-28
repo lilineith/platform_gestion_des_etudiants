@@ -1,0 +1,26 @@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.MotDePasseController> T
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.SharedResource> Commun
+@{
+    ViewData["Title"] = T["ResetTitle"].Value;
+}
+<div class="col-md-7 col-lg-5 mx-auto">
+    <h1 class="h3">@ViewData["Title"]</h1>
+    <form asp-controller="MotDePasse" asp-action="Reinitialiser" method="post" asp-antiforgery="true">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <input type="hidden" name="userId" value="@ViewData["UserId"]" />
+        <input type="hidden" name="token" value="@ViewData["Token"]" />
+
+        <label for="nouveau" class="form-label">@T["New"]</label>
+        <input type="password" class="form-control" id="nouveau" name="nouveau"
+               autocomplete="new-password" aria-describedby="regles"
+               minlength="8" maxlength="128" required />
+        <p id="regles" class="form-text">@T["Rules"]</p>
+
+        <label for="confirmation" class="form-label">@T["Confirm"]</label>
+        <input type="password" class="form-control mb-3" id="confirmation" name="confirmation"
+               autocomplete="new-password" minlength="8" maxlength="128" required />
+
+        <button class="btn btn-primary">@T["ResetBtn"]</button>
+        <a class="btn btn-secondary" asp-controller="Account" asp-action="Login">@Commun["Cancel"]</a>
+    </form>
+</div>

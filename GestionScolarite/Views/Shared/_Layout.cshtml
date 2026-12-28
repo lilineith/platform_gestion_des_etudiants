@@ -6,7 +6,6 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.EtudiantsController> MenuEtudiant
 
 @{
-    // Langue et rôles du compte connecté.
     var culture = CultureInfo.CurrentUICulture;
     bool connecte = User.Identity?.IsAuthenticated == true;
     bool admin = connecte && User.IsInRole("Admin");
@@ -18,17 +17,17 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] - GestionScolarite</title>
+    <title>@ViewData["Title"] - Portail</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/GestionScolarite.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-xl navbar-light bg-white border-bottom shadow-sm mb-3">
+    <header class="flex-shrink-0">
+        <nav class="navbar navbar-expand-xl navbar-light border-bottom shadow-sm">
             <div class="container-fluid">
-                <a class="navbar-brand fw-bold text-primary" asp-controller="Home" asp-action="Index">GestionScolarite</a>
+                <a class="navbar-brand fw-bold text-primary" asp-controller="Home" asp-action="Index">Portail</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
@@ -54,14 +53,15 @@
                         }
                         <a class="nav-link" asp-controller="Home" asp-action="Privacy">@Localizer["Privacy"]</a>
                     </div>
-                    <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2 py-2 py-xl-0">
                         <partial name="_LanguagePartial" />
                         @if (connecte)
                         {
                             <div class="dropdown">
-                                <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><bdi>@User.Identity?.Name</bdi></button>
+                                <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <bdi>@User.Identity?.Name</bdi>
+                                </button>
                                 <div class="dropdown-menu dropdown-menu-end">
-                                    @* Affichage du rôle traduit *@
                                     @if (admin)
                                     {
                                         <span class="dropdown-item-text fw-bold text-primary">@Localizer["Admin"]</span>
@@ -77,14 +77,18 @@
 
                                     <hr class="dropdown-divider" />
 
-                                    @* Étape 42 : modification du mot de passe pour les trois rôles *@
+                                    @* Ã‰tape 43 : profil utilisateur *@
+                                    <a class="dropdown-item" asp-controller="Account" asp-action="Profil">
+                                        @Localizer["MyProfile"]
+                                    </a>
+
+                                    @* Ã‰tape 42 : modification du mot de passe *@
                                     <a class="dropdown-item" asp-controller="MotDePasse" asp-action="Index">
                                         @Localizer["ChangePassword"]
                                     </a>
 
                                     <hr class="dropdown-divider" />
 
-                                    @* Déconnexion *@
                                     <form method="post" asp-controller="Account" asp-action="Logout">
                                         <button class="dropdown-item text-danger">@Localizer["Logout"]</button>
                                     </form>
@@ -93,7 +97,6 @@
                         }
                         else
                         {
-
                             <a class="btn btn-primary" asp-controller="Account" asp-action="Login">@Localizer["Login"]</a>
                         }
                     </div>
@@ -101,13 +104,19 @@
             </div>
         </nav>
     </header>
-    <main class="container pb-3">@RenderBody()</main>
-    <footer class="border-top footer text-muted">
+
+    <main class="container flex-grow-1 d-flex flex-column justify-content-center py-4">
+        <partial name="_ResetLinkBanner" />
+        @RenderBody()
+    </main>
+
+    <footer class="footer text-muted flex-shrink-0">
         <div class="container">
-            &copy; @DateTime.Now.Year - GestionScolarite -
+            &copy; @DateTime.Now.Year - Portail -
             <a asp-controller="Home" asp-action="Privacy">@Localizer["Privacy"]</a>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

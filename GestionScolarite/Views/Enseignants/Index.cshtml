@@ -1,23 +1,66 @@
 @model IEnumerable<EnseignantViewModel>
-@{ ViewData["Title"] = Prof["List"].Value; }
-<h1>@ViewData["Title"]</h1>
-@if (TempData["ProfOK"] is string ok) { <p class="alert alert-success">@ok</p> }
-<p><a asp-action="Create" class="btn btn-primary">@Prof["Add"]</a></p>
-<div class="table-responsive">
-<table class="table table-striped align-middle">
-<thead><tr><th>@Commun["Teacher"]</th><th>@Commun["Email"]</th><th>@Prof["Subject"]</th><th>@Prof["Status"]</th><th>@Commun["Actions"]</th></tr></thead>
-<tbody>
-@foreach (var m in Model)
-{
-    <tr>
-        <th scope="row">@m.Nom @m.Prenom</th>
-        <td><bdi>@m.Email</bdi></td><td>@m.Specialite</td>
-        <td>@(m.EstActif ? Prof["Active"] : Prof["Inactive"])</td>
-        <td>
-            <a asp-action="Details" asp-route-id="@m.EnseignantId" class="btn btn-sm btn-outline-primary">@Commun["Details"]</a>
-            <a asp-action="Edit" asp-route-id="@m.EnseignantId" class="btn btn-sm btn-outline-secondary">@Commun["Edit"]</a>
-        </td>
-    </tr>
+
+@{
+    ViewData["Title"] = Prof["List"].Value;
 }
-@if (!Model.Any()) { <tr><td colspan="5">@Prof["Empty"]</td></tr> }
-</tbody></table></div>
+
+<h1>@ViewData["Title"]</h1>
+
+@if (TempData["ProfOK"] is string ok)
+{
+    <p class="alert alert-success">@ok</p>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">@Prof["Add"]</a>
+</p>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>@Commun["Teacher"]</th>
+                <th>@Commun["Email"]</th>
+                <th>@Prof["Subject"]</th>
+                <th>@Prof["Status"]</th>
+                <th>@Commun["Actions"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Model)
+            {
+                <tr>
+                    <th scope="row">@m.Nom @m.Prenom</th>
+                    <td><bdi>@m.Email</bdi></td>
+                    <td>@m.Specialite</td>
+                    <td>
+                        @if (m.EstActif)
+                        {
+                            <span class="badge bg-success">@Prof["Active"]</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">@Prof["Inactive"]</span>
+                        }
+                    </td>
+                    <td class="text-nowrap">
+                        <a asp-action="Details" asp-route-id="@m.EnseignantId" class="btn btn-sm btn-outline-primary">@Commun["Details"]</a>
+                        <a asp-action="Edit" asp-route-id="@m.EnseignantId" class="btn btn-sm btn-outline-secondary">@Commun["Edit"]</a>
+
+                        @* Étape 44 : réinitialisation du mot de passe (Admin uniquement) *@
+                        @if (User.IsInRole("Admin") && !string.IsNullOrWhiteSpace(m.UserId))
+                        {
+                            <partial name="_ResetPasswordButton" model="m.UserId" />
+                        }
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="5">@Prof["Empty"]</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

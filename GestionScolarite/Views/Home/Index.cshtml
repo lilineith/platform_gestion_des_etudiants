@@ -1,165 +1,175 @@
-﻿@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.SharedResource> Localizer
+﻿@model GestionScolarite.Models.HomeDashboardViewModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.SharedResource> Localizer
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.SaisieGroupe> GroupeTexte
 @inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.EnseignantsController> MenuProf
 @inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.AffectationsController> Affect
-@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.SaisieGroupe> GroupeTexte
-
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.EtudiantsController> MenuEtudiant
 @{
-    ViewData["Title"] = Localizer["Home"];
+    ViewData["Title"] = Localizer["Home"].Value;
 
-    bool estConnecte = User.Identity?.IsAuthenticated == true;
-
-    bool estAdmin = User.IsInRole("Admin");
-    bool estEnseignant = User.IsInRole("Enseignant");
-    bool estEtudiant = User.IsInRole("Etudiant");
+    string MoyenneTexte(GestionScolarite.Services.MoyenneResultat? r)
+    {
+        if (r == null) return "—";
+        if (r.CoefficientInvalide) return "Coefficient invalide";
+        var m = r.Moyenne.HasValue ? r.Moyenne.Value.ToString("0.00") : "—";
+        return $"{m} ({r.ModulesNotes}/{r.ModulesTotal})";
+    }
 }
 
-<div class="container mt-5">
+<div class="text-center mx-auto" style="max-width: 980px;">
+    @if (Model.Role == "Admin")
+    {
+        <h1 class="display-6 fw-bold text-primary mb-2">Bienvenue, @Model.DisplayName</h1>
+        <p class="text-muted mb-4">Administrateur — année @Model.AnneeScolaire</p>
 
-    <div class="text-center">
-
-        <h1 class="display-5 fw-bold text-primary">
-            @Localizer["Welcome"]
-        </h1>
-
-        @* Utilisateur non connecté *@
-
-        @if (!estConnecte)
-        {
-            <div class="mt-4">
-
-                <a asp-controller="Account"
-                   asp-action="Login"
-                   class="btn btn-primary btn-lg">
-
-                    @Localizer["Login"]
-
-                </a>
-
-            </div>
-        }
-
-        @* Espace administrateur *@
-
-        else if (estAdmin)
-        {
-            <h4 class="mt-3">
-                @Localizer["Admin"]
-            </h4>
-
-            <p class="text-muted">
-                @Localizer["HomeDescription"]
-            </p>
-
-            <div class="d-flex justify-content-center
-                flex-wrap gap-3 mt-4">
-
-                <a asp-controller="Etudiants"
-                   asp-action="Index"
-                   class="btn btn-primary">
-
-                    @Localizer["Students"]
-
-                </a>
-
-                <a asp-controller="Enseignants"
-                   asp-action="Index"
-                   class="btn btn-secondary">
-
-                    @MenuProf["List"]
-
-                </a>
-
-                <a asp-controller="Filieres"
-                   asp-action="Index"
-                   class="btn btn-success">
-
-                    @Localizer["Programs"]
-
-                </a>
-
-                <a asp-controller="Modules"
-                   asp-action="Index"
-                   class="btn btn-info">
-
-                    @Localizer["Modules"]
-
-                </a>
-
-                <a asp-controller="Notes"
-                   asp-action="Index"
-                   class="btn btn-warning">
-
-                    @GroupeTexte["Notes"]
-
-                </a>
-
-                <a asp-controller="Absences"
-                   asp-action="Index"
-                   class="btn btn-danger">
-
-                    @GroupeTexte["Attendance"]
-
-                </a>
-
-            </div>
-        }
-
-        @* Espace enseignant *@
-
-        else if (estEnseignant)
-        {
-            <div class="card shadow-sm border-0 mt-4">
-
-                <div class="card-body">
-
-                    <h3 class="text-success">
-                        @Localizer["Teacher"]
-                    </h3>
-
-                    <p class="text-muted">
-                        @User.Identity?.Name
-                    </p>
-
-                    <a asp-controller="Affectations"
-                       asp-action="MesModules"
-                       class="btn btn-primary btn-lg">
-
-                        @Affect["Mine"]
-
-                    </a>
-
+        <div class="row g-3 mb-4 text-start">
+            <div class="col-6 col-md-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-muted small">@Localizer["Students"]</div>
+                        <div class="fs-3 fw-bold text-primary">@Model.TotalEtudiants</div>
+                    </div>
                 </div>
-
             </div>
-        }
-
-        @* Espace étudiant *@
-
-        else if (estEtudiant)
-        {
-            <div class="card shadow-sm border-0 mt-4">
-
-                <div class="card-body">
-
-                    <h3 class="text-primary">
-                        @Localizer["Student"]
-                    </h3>
-
-                    <p class="text-muted">
-                        @User.Identity?.Name
-                    </p>
-
-                    @* Prochainement :
-                       Mes modules
-                       Mes notes
-                       Mes absences
-                    *@
-
+            <div class="col-6 col-md-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-muted small">@MenuProf["List"]</div>
+                        <div class="fs-3 fw-bold text-primary">@Model.TotalEnseignants</div>
+                    </div>
                 </div>
-
             </div>
-        }
+            <div class="col-6 col-md-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-muted small">@Localizer["Programs"]</div>
+                        <div class="fs-3 fw-bold text-primary">@Model.TotalFilieres</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-muted small">@Localizer["Modules"]</div>
+                        <div class="fs-3 fw-bold text-primary">@Model.TotalModules</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-muted small">Inscriptions @Model.AnneeScolaire</div>
+                        <div class="fs-4 fw-bold text-primary">@Model.InscriptionsAnnee</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-muted small">Modules notés @Model.AnneeScolaire</div>
+                        <div class="fs-4 fw-bold text-primary">@Model.ModulesNotesAnnee</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-muted small">Absences non justifiées @Model.AnneeScolaire</div>
+                        <div class="fs-4 fw-bold text-primary">@Model.AbsencesNonJustifieesAnnee</div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-    </div>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a class="btn btn-primary px-4" asp-controller="Etudiants" asp-action="Index">@Localizer["Students"]</a>
+            <a class="btn btn-secondary px-4" asp-controller="Enseignants" asp-action="Index">@MenuProf["List"]</a>
+            <a class="btn btn-outline-primary px-4" asp-controller="Filieres" asp-action="Index">@Localizer["Programs"]</a>
+            <a class="btn btn-outline-secondary px-4" asp-controller="Modules" asp-action="Index">@Localizer["Modules"]</a>
+            <a class="btn btn-outline-primary px-4" asp-controller="Notes" asp-action="Index">@GroupeTexte["Notes"]</a>
+            <a class="btn btn-outline-secondary px-4" asp-controller="Absences" asp-action="Index">@GroupeTexte["Attendance"]</a>
+        </div>
+    }
+    else if (Model.Role == "Enseignant")
+    {
+        <h1 class="display-6 fw-bold text-primary mb-2">Bienvenue, @Model.DisplayName</h1>
+        <p class="text-muted mb-4">@Localizer["Teacher"] — année @Model.AnneeScolaire</p>
 
+        <div class="row g-3 mb-4 text-start justify-content-center">
+            <div class="col-12 col-md-5">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-muted small">Mes modules affectés (@Model.AnneeScolaire)</div>
+                        <div class="fs-3 fw-bold text-primary">@Model.MesModulesAffectes</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-5">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-muted small">Étudiants concernés</div>
+                        <div class="fs-3 fw-bold text-primary">@Model.MesEtudiantsSuivis</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <a class="btn btn-primary btn-lg px-5" asp-controller="Affectations" asp-action="MesModules">
+            @Affect["Mine"]
+        </a>
+    }
+    else if (Model.Role == "Etudiant")
+    {
+        <h1 class="display-6 fw-bold text-primary mb-2">Bienvenue, @Model.DisplayName</h1>
+        <p class="text-muted mb-4">
+            @Localizer["Student"]
+            @if (!string.IsNullOrWhiteSpace(Model.FiliereNom))
+            {
+                <span> — @Model.FiliereNom</span>
+            }
+            — année @Model.AnneeScolaire
+        </p>
+
+        <div class="row g-3 mb-4 text-start justify-content-center">
+            <div class="col-12 col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-muted small">Moyenne pondérée (@Model.AnneeScolaire)</div>
+                        <div class="fs-4 fw-bold text-primary">@MoyenneTexte(Model.MaMoyenne)</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-muted small">Modules inscrits</div>
+                        <div class="fs-4 fw-bold text-primary">@Model.MesModulesAnnee</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-muted small">Absences (A / J)</div>
+                        <div class="fs-4 fw-bold text-primary">@Model.MesAbsencesNonJustifiees / @Model.MesAbsencesJustifiees</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a class="btn btn-primary btn-lg px-4" asp-controller="MonDossier" asp-action="Index">
+                @MenuEtudiant["Mine"]
+            </a>
+            <a class="btn btn-outline-primary btn-lg px-4" asp-controller="MonDossier" asp-action="Bulletin">
+                Télécharger le bulletin PDF
+            </a>
+        </div>
+    }
+    else
+    {
+        <h1 class="display-5 fw-bold text-primary mb-3">Bienvenue dans Portail</h1>
+        <p class="lead text-muted mb-4">Plateforme de gestion scolaire</p>
+        <a class="btn btn-primary btn-lg px-5" asp-controller="Account" asp-action="Login">@Localizer["Login"]</a>
+    }
 </div>

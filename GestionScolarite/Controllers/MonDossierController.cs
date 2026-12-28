@@ -5,6 +5,7 @@ using GestionScolarite.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Razor.Compilation;
 using Microsoft.EntityFrameworkCore;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -12,97 +13,99 @@ using QuestPDF.Infrastructure;
 
 namespace GestionScolarite.Controllers;
 
-public sealed class DossierPersonnel
-{
-    public string Nom { get; init; } = "";
-    public string Annee { get; init; } = "";
-    public List<string> Annees { get; init; } = [];
-    public List<InscriptionModule> Lignes { get; init; } = [];
-    public Dictionary<int,SuiviEvaluation> Notes { get; init; } = [];
-    public List<SuiviPresence> Absences { get; init; } = [];
-    public MoyenneResultat Moyenne { get; init; } = new(null, 0, 0, false);
-}
-
-[Authorize(Roles="Etudiant")]
-[ResponseCache(NoStore=true, Location=ResponseCacheLocation.None)]
-public class MonDossierController(ScolariteContext db,UserManager<ApplicationUser> users,
+[Authorize(Roles = "Etudiant")]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+public class MonDossierController(ScolariteContext db, UserManager<ApplicationUser> users,
     TranslationService textes) : Controller
 {
-    private async Task<(DossierPersonnel? Dossier, IActionResult? Error)> ChargerDossierAsync(string? annee)
+    private async Task<(MonDossierViewModel? ViewModel, IActionResult? Error)> ChargerDossierAsync(string? annee)
     {
-        var compte=await users.GetUserAsync(User);
-        if (compte == null || !compte.EstActif || !await users.IsInRoleAsync(compte,"Etudiant"))
+        var compte = await users.GetUserAsync(User);
+        if (compte == null || !compte.EstActif || !await users.IsInRoleAsync(compte, "Etudiant"))
             return (null, Forbid());
 
-        var fiche=await db.Etudiants.AsNoTracking().SingleOrDefaultAsync(e=>e.UserId==compte.Id);
-        if (fiche==null) return (null, Forbid());
+        var fiche = await db.Etudiants.AsNoTracking().SingleOrDefaultAsync(e => e.UserId == compte.Id);
+        if (fiche == null) return (null, Forbid());
 
-        var inscriptions=db.InscriptionModules.AsNoTracking().Where(i=>i.EtudiantId==fiche.EtudiantId);
-        var annees=await inscriptions.Select(i=>i.AnneeUniversitaire).Distinct().OrderByDescending(a=>a).ToListAsync();
+        var inscriptions = db.InscriptionModules.AsNoTracking().Where(i => i.EtudiantId == fiche.EtudiantId);
+        var annees = await inscriptions.Select(i => i.AnneeUniversitaire).Distinct().OrderByDescending(a => a).ToListAsync();
         annee ??= annees.Contains(InscriptionService.Annee) ? InscriptionService.Annee :
             annees.FirstOrDefault() ?? InscriptionService.Annee;
 
-        if (annees.Count>0 && !annees.Contains(annee)) return (null, BadRequest());
+        if (annees.Count > 0 && !annees.Contains(annee)) return (null, BadRequest());
 
-        var lignes=await inscriptions.Where(i=>i.AnneeUniversitaire==annee)
-            .Include(i=>i.Module).ThenInclude(m=>m.Filiere).OrderBy(i=>i.ModuleId).ToListAsync();
-        await textes.TraduireModulesAsync(lignes.Select(i=>i.Module).ToList());
+        var lignes = await inscriptions.Where(i => i.AnneeUniversitaire == annee)
+            .Include(i => i.Module).ThenInclude(m => m.Filiere).OrderBy(i => i.ModuleId).ToListAsync();
+        await textes.TraduireModulesAsync(lignes.Select(i => i.Module).ToList());
 
-        var ids=lignes.Select(i=>i.InscriptionId).ToList();
+        var ids = lignes.Select(i => i.InscriptionId).ToList();
+        var notes = await db.EvaluationsSuivi.AsNoTracking().Where(n => ids.Contains(n.InscriptionId))
+            .ToDictionaryAsync(n => n.InscriptionId);
+
         var moyenne = ResultatsScolaires.CalculerMoyenne(
             lignes.Select(i => (i.Note, (decimal)i.Module.Coefficient)));
 
-        var dossier=new DossierPersonnel {
-            Nom=fiche.Prenom+" "+fiche.Nom,
-            Annee=annee,
-            Annees=annees,
-            Lignes=lignes,
-            Notes=await db.EvaluationsSuivi.AsNoTracking().Where(n=>ids.Contains(n.InscriptionId))
-                .ToDictionaryAsync(n=>n.InscriptionId),
-            Absences=await db.PresencesSuivi.AsNoTracking().Where(a=>ids.Contains(a.InscriptionId)
-                && (a.Etat=="A" || a.Etat=="J")).OrderByDescending(a=>a.Seance).ToListAsync(),
-            Moyenne = moyenne
+        var moyenneTexte = moyenne.CoefficientInvalide ? "Coefficient invalide" :
+            (moyenne.Moyenne.HasValue ? moyenne.Moyenne.Value.ToString("0.00", CultureInfo.InvariantCulture) : "—") +
+            $" ({moyenne.ModulesNotes}/{moyenne.ModulesTotal})";
+
+        var viewModel = new MonDossierViewModel
+        {
+            Nom = $"{fiche.Prenom} {fiche.Nom}",
+            Annee = annee,
+            Annees = annees,
+            MoyenneTexte = moyenneTexte,
+            Lignes = lignes.Select(l =>
+            {
+                var n = notes.GetValueOrDefault(l.InscriptionId);
+                return new LigneDossierViewModel
+                {
+                    ModuleIntitule = l.Module.Intitule,
+                    Coefficient = l.Module.Coefficient,
+                    ControleTexte = FormatNote(n?.Controle),
+                    ExamenTexte = FormatNote(n?.Examen),
+                    RattrapageTexte = FormatNote(n?.Rattrapage),
+                    NoteTexte = FormatNote(l.Note),
+                    Statut = l.Statut ?? ""
+                };
+            }).ToList(),
+            Absences = await db.PresencesSuivi.AsNoTracking()
+                .Where(a => ids.Contains(a.InscriptionId) && (a.Etat == "A" || a.Etat == "J"))
+                .OrderByDescending(a => a.Seance)
+                .Select(a => new AbsenceViewModel { Seance = a.Seance, Etat = a.Etat })
+                .ToListAsync()
         };
-        return (dossier, null);
+
+        return (viewModel, null);
     }
 
-    // Seul le compte authentifié détermine la fiche consultable.
     [HttpGet]
     public async Task<IActionResult> Index(string? annee)
     {
-        var (dossier, error) = await ChargerDossierAsync(annee);
+        var (vm, error) = await ChargerDossierAsync(annee);
         if (error != null) return error;
-        return View(dossier);
+        return View(vm);
     }
 
-    // ÉTAPE 45 : bulletin PDF du dossier personnel.
     [HttpGet]
     public async Task<IActionResult> Bulletin(string? annee)
     {
-        var (dossier, error) = await ChargerDossierAsync(annee);
+        var (vm, error) = await ChargerDossierAsync(annee);
         if (error != null) return error;
 
-        var pdf = GenererBulletinPdf(dossier!);
-        var nomFichier = $"Bulletin_{dossier!.Nom.Replace(' ', '_')}_{dossier.Annee}.pdf";
+        // On reconstruit un DossierPersonnel pour le PDF (ou on génère directement depuis le VM)
+        var pdf = GenererBulletinPdf(vm!);
+        var nomFichier = $"Bulletin_{vm!.Nom.Replace(' ', '_')}_{vm.Annee}.pdf";
         return File(pdf, "application/pdf", nomFichier);
     }
 
-    private static string F(decimal? v) =>
+    private static string FormatNote(decimal? v) =>
         v.HasValue ? v.Value.ToString("0.00", CultureInfo.InvariantCulture) : "—";
-
-    private static string MoyenneTexte(MoyenneResultat r)
-    {
-        if (r.CoefficientInvalide) return "Coefficient invalide";
-        var m = r.Moyenne.HasValue
-            ? r.Moyenne.Value.ToString("0.00", CultureInfo.InvariantCulture)
-            : "—";
-        return $"{m} ({r.ModulesNotes}/{r.ModulesTotal})";
-    }
 
     private static IContainer CellStyle(IContainer container) =>
         container.BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(4).PaddingHorizontal(2);
 
-    private static byte[] GenererBulletinPdf(DossierPersonnel dossier)
+    private static byte[] GenererBulletinPdf(MonDossierViewModel vm)
     {
         QuestPDF.Settings.License = LicenseType.Community;
 
@@ -117,9 +120,9 @@ public class MonDossierController(ScolariteContext db,UserManager<ApplicationUse
                 page.Header().Column(col =>
                 {
                     col.Item().AlignCenter().Text("Bulletin scolaire").FontSize(18).Bold();
-                    col.Item().AlignCenter().Text($"Étudiant : {dossier.Nom} — Année : {dossier.Annee}").FontSize(11);
+                    col.Item().AlignCenter().Text($"Étudiant : {vm.Nom} — Année : {vm.Annee}").FontSize(11);
                     col.Item().PaddingBottom(8).AlignCenter()
-                        .Text($"Moyenne pondérée : {MoyenneTexte(dossier.Moyenne)}").FontSize(11).Bold();
+                        .Text($"Moyenne pondérée : {vm.MoyenneTexte}").FontSize(11).Bold();
                 });
 
                 page.Content().Column(col =>
@@ -148,17 +151,15 @@ public class MonDossierController(ScolariteContext db,UserManager<ApplicationUse
                             header.Cell().Element(CellStyle).AlignCenter().Text("Statut").Bold();
                         });
 
-                        foreach (var ligne in dossier.Lignes)
+                        foreach (var ligne in vm.Lignes)
                         {
-                            var n = dossier.Notes.GetValueOrDefault(ligne.InscriptionId);
-
-                            table.Cell().Element(CellStyle).Text(ligne.Module.Nom);
-                            table.Cell().Element(CellStyle).AlignCenter().Text(ligne.Module.Coefficient.ToString());
-                            table.Cell().Element(CellStyle).AlignCenter().Text(F(n?.Controle));
-                            table.Cell().Element(CellStyle).AlignCenter().Text(F(n?.Examen));
-                            table.Cell().Element(CellStyle).AlignCenter().Text(F(n?.Rattrapage));
-                            table.Cell().Element(CellStyle).AlignCenter().Text(F(ligne.Note)).Bold();
-                            table.Cell().Element(CellStyle).AlignCenter().Text(ligne.Statut ?? "");
+                            table.Cell().Element(CellStyle).Text(ligne.ModuleIntitule);
+                            table.Cell().Element(CellStyle).AlignCenter().Text(ligne.Coefficient.ToString());
+                            table.Cell().Element(CellStyle).AlignCenter().Text(ligne.ControleTexte);
+                            table.Cell().Element(CellStyle).AlignCenter().Text(ligne.ExamenTexte);
+                            table.Cell().Element(CellStyle).AlignCenter().Text(ligne.RattrapageTexte);
+                            table.Cell().Element(CellStyle).AlignCenter().Text(ligne.NoteTexte).Bold();
+                            table.Cell().Element(CellStyle).AlignCenter().Text(ligne.Statut);
                         }
                     });
                 });

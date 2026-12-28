@@ -1,12 +1,6 @@
-@model GestionScolarite.Controllers.DossierPersonnel
-@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.SharedResource> Localizer
+@model GestionScolarite.Models.MonDossierViewModel
 @{
     ViewData["Title"] = "Mon dossier";
-}
-
-@functions {
-    private static string F(decimal? v) =>
-        v.HasValue ? v.Value.ToString("0.00") : "—";
 }
 
 <h1>Mon dossier</h1>
@@ -31,16 +25,9 @@
     Étudiant : <strong>@Model.Nom</strong> — Année : <strong>@Model.Annee</strong>
 </p>
 
-@{
-    var m = Model.Moyenne;
-    string moyenneTexte = m.CoefficientInvalide
-        ? "Coefficient invalide"
-        : (m.Moyenne.HasValue ? m.Moyenne.Value.ToString("0.00") : "—") + $" ({m.ModulesNotes}/{m.ModulesTotal})";
-}
-
 <div class="card mb-3">
     <div class="card-body">
-        <strong>Moyenne pondérée :</strong> @moyenneTexte
+        <strong>Moyenne pondérée :</strong> @Model.MoyenneTexte
     </div>
 </div>
 
@@ -60,14 +47,13 @@
         <tbody>
         @foreach (var ligne in Model.Lignes)
         {
-            var n = Model.Notes.GetValueOrDefault(ligne.InscriptionId);
             <tr>
-                <td>@ligne.Module.Nom</td>
-                <td>@ligne.Module.Coefficient</td>
-                <td>@F(n?.Controle)</td>
-                <td>@F(n?.Examen)</td>
-                <td>@F(n?.Rattrapage)</td>
-                <td><strong>@F(ligne.Note)</strong></td>
+                <td>@ligne.ModuleIntitule</td>
+                <td>@ligne.Coefficient</td>
+                <td>@ligne.ControleTexte</td>
+                <td>@ligne.ExamenTexte</td>
+                <td>@ligne.RattrapageTexte</td>
+                <td><strong>@ligne.NoteTexte</strong></td>
                 <td>@ligne.Statut</td>
             </tr>
         }
@@ -87,7 +73,7 @@
     <ul>
     @foreach (var a in Model.Absences)
     {
-        <li>Séance @a.Seance — @(a.Etat == "J" ? "Justifiée" : "Non justifiée")</li>
+        <li>Séance du @a.Seance.ToString("g") — @(a.Etat == "J" ? "Justifiée" : "Non justifiée")</li>
     }
     </ul>
 }

@@ -1,4 +1,5 @@
-﻿using GestionScolarite.Data;
+﻿using System.Globalization;
+using GestionScolarite.Data;
 using GestionScolarite.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -15,6 +16,8 @@ public class AccountController : Controller
     private readonly IStringLocalizer<SharedResource> _localizer;
     private readonly ScolariteContext _context;
 
+    private static readonly string[] ValidRoles = { "Etudiant", "Enseignant", "Admin" };
+
     public AccountController(
         SignInManager<ApplicationUser> signInManager,
         UserManager<ApplicationUser> userManager,
@@ -27,10 +30,24 @@ public class AccountController : Controller
         _context = context;
     }
 
+    private static string? NormalizeRole(string? role)
+    {
+        if (string.IsNullOrWhiteSpace(role)) return null;
+        return ValidRoles.FirstOrDefault(r => r.Equals(role.Trim(), StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static string GetInvalidRoleMessage(CultureInfo culture) =>
+        culture.TwoLetterISOLanguageName switch
+        {
+            "en" => "This account does not match the selected user type.",
+            "ar" => "هذا الحساب لا يطابق نوع المستخدم المحدد.",
+            _ => "Ce compte ne correspond pas au type d'utilisateur sélectionné."
+        };
+
     // GET: Account/Login
     [HttpGet]
     [AllowAnonymous]
-    public IActionResult Login(string? returnUrl = null)
+    public IActionResult Login(string? role = null, string? returnUrl = null)
     {
         if (User.Identity?.IsAuthenticated == true)
         {
@@ -38,6 +55,8 @@ public class AccountController : Controller
         }
 
         ViewData["ReturnUrl"] = returnUrl;
+        ViewData["SelectedRole"] = NormalizeRole(role);
+
         return View(new LoginViewModel());
     }
 
@@ -47,9 +66,12 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(
         LoginViewModel model,
+        string? role = null,
         string? returnUrl = null)
     {
         ViewData["ReturnUrl"] = returnUrl;
+        var selectedRole = NormalizeRole(role);
+        ViewData["SelectedRole"] = selectedRole;
 
         if (!ModelState.IsValid)
         {
@@ -68,6 +90,17 @@ public class AccountController : Controller
 
             if (result.Succeeded)
             {
+                // Vérification du rôle sélectionné à l'étape 1
+                if (!string.IsNullOrEmpty(selectedRole) &&
+                    !await _userManager.IsInRoleAsync(user, selectedRole))
+                {
+                    await _signInManager.SignOutAsync();
+                    ModelState.AddModelError(
+                        string.Empty,
+                        GetInvalidRoleMessage(CultureInfo.CurrentUICulture));
+                    return View(model);
+                }
+
                 if (Url.IsLocalUrl(returnUrl))
                 {
                     return LocalRedirect(returnUrl!);
@@ -102,16 +135,12 @@ public class AccountController : Controller
     // ÉTAPE 43 : Profil utilisateur
     // ============================================================
 
-    // GET: Account/Profil
     [HttpGet]
     [Authorize]
     public async Task<IActionResult> Profil()
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null)
-        {
-            return Challenge();
-        }
+        if (user == null) return Challenge();
 
         var etudiant = await _context.Etudiants
             .Include(e => e.Filiere)
@@ -120,7 +149,7 @@ public class AccountController : Controller
         var enseignant = await _context.Enseignants
             .FirstOrDefaultAsync(e => e.UserId == user.Id);
 
-        var model = new ProfilViewModel 
+        var model = new ProfilViewModel
         {
             Nom = user.Nom,
             Prenom = user.Prenom,
@@ -129,21 +158,16 @@ public class AccountController : Controller
         };
 
         await RemplirInfosLectureSeuleAsync(model, user, etudiant, enseignant);
-
         return View(model);
     }
 
-    // POST: Account/Profil
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Profil(ProfilViewModel model)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null)
-        {
-            return Challenge();
-        }
+        if (user == null) return Challenge();
 
         var etudiant = await _context.Etudiants
             .Include(e => e.Filiere)
@@ -161,7 +185,6 @@ public class AccountController : Controller
         var newEmail = model.Email.Trim();
         var oldEmail = user.Email ?? string.Empty;
 
-        // Vérifier l'unicité de l'email dans Identity
         if (!string.Equals(oldEmail, newEmail, StringComparison.OrdinalIgnoreCase))
         {
             var existingUser = await _userManager.FindByEmailAsync(newEmail);
@@ -171,7 +194,6 @@ public class AccountController : Controller
             }
         }
 
-        // Vérifier l'unicité de l'email dans Etudiant
         if (etudiant != null && !string.Equals(etudiant.Email, newEmail, StringComparison.OrdinalIgnoreCase))
         {
             bool emailTakenByStudent = await _context.Etudiants
@@ -189,7 +211,6 @@ public class AccountController : Controller
             return View(model);
         }
 
-        // Mise à jour des champs autorisés d'ApplicationUser
         user.Nom = model.Nom.Trim();
         user.Prenom = model.Prenom.Trim();
         user.PhoneNumber = string.IsNullOrWhiteSpace(model.Telephone) ? null : model.Telephone.Trim();
@@ -200,46 +221,35 @@ public class AccountController : Controller
             if (!setEmailResult.Succeeded)
             {
                 foreach (var error in setEmailResult.Errors)
-                {
                     ModelState.AddModelError(string.Empty, error.Description);
-                }
                 await RemplirInfosLectureSeuleAsync(model, user, etudiant, enseignant);
                 return View(model);
             }
 
-            // Si le UserName était l'email, on le synchronise
             var oldUserName = user.UserName ?? string.Empty;
             if (string.Equals(oldUserName, oldEmail, StringComparison.OrdinalIgnoreCase))
-            {
                 await _userManager.SetUserNameAsync(user, newEmail);
-            }
         }
 
         var updateResult = await _userManager.UpdateAsync(user);
         if (!updateResult.Succeeded)
         {
             foreach (var error in updateResult.Errors)
-            {
                 ModelState.AddModelError(string.Empty, error.Description);
-            }
             await RemplirInfosLectureSeuleAsync(model, user, etudiant, enseignant);
             return View(model);
         }
 
-        // Mise à jour de la fiche Etudiant liée (sans toucher FiliereId ni inscriptions)
         if (etudiant != null)
         {
             etudiant.Nom = user.Nom;
             etudiant.Prenom = user.Prenom;
             etudiant.Email = user.Email!;
             etudiant.Telephone = string.IsNullOrWhiteSpace(model.Telephone) ? null : model.Telephone.Trim();
-
             await _context.SaveChangesAsync();
         }
 
-        // Rafraîchir le cookie de session (utile si l'email/UserName a changé)
         await _signInManager.RefreshSignInAsync(user);
-
         TempData["ProfilSuccess"] = _localizer["ProfileUpdated"].Value;
         return RedirectToAction(nameof(Profil));
     }
@@ -257,25 +267,17 @@ public class AccountController : Controller
         model.EstEnseignant = await _userManager.IsInRoleAsync(user, "Enseignant");
 
         if (await _userManager.IsInRoleAsync(user, "Admin"))
-        {
             model.Role = "Admin";
-        }
         else if (model.EstEnseignant)
-        {
             model.Role = "Enseignant";
-        }
         else if (model.EstEtudiant)
-        {
             model.Role = "Etudiant";
-        }
 
         if (etudiant != null)
         {
             model.FiliereNom = etudiant.Filiere?.Nom;
             if (string.IsNullOrEmpty(model.Telephone))
-            {
                 model.Telephone = etudiant.Telephone;
-            }
         }
 
         if (enseignant != null)

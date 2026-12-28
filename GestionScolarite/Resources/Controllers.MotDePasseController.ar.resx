@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -7,36 +7,66 @@
     <value>2.0</value>
   </resheader>
   <resheader name="reader">
-    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <resheader name="writer">
-    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Current">
+  <data name="Current" xml:space="preserve">
     <value>كلمة المرور الحالية</value>
   </data>
-  <data name="New">
+  <data name="New" xml:space="preserve">
     <value>كلمة المرور الجديدة</value>
   </data>
-  <data name="Confirm">
-    <value>تأكيد كلمة المرور الجديدة</value>
+  <data name="Confirm" xml:space="preserve">
+    <value>تأكيد كلمة المرور</value>
   </data>
-  <data name="Rules">
-    <value>املأ جميع الحقول. يجب أن تتكون كلمة المرور الجديدة من 8 إلى 128 حرفًا وتتضمن حرفًا كبيرًا وحرفًا صغيرًا ورقمًا ورمزًا خاصًا.</value>
+  <data name="Rules" xml:space="preserve">
+    <value>8 أحرف على الأقل، مع أحرف كبيرة وصغيرة وأرقام أو رموز.</value>
   </data>
-  <data name="Wrong">
+  <data name="Mismatch" xml:space="preserve">
+    <value>كلمتا المرور غير متطابقتين.</value>
+  </data>
+  <data name="Same" xml:space="preserve">
+    <value>يجب أن تختلف كلمة المرور الجديدة عن الحالية.</value>
+  </data>
+  <data name="Wrong" xml:space="preserve">
     <value>كلمة المرور الحالية غير صحيحة.</value>
   </data>
-  <data name="Mismatch">
-    <value>تأكيد كلمة المرور غير مطابق.</value>
+  <data name="Error" xml:space="preserve">
+    <value>حدث خطأ.</value>
   </data>
-  <data name="Same">
-    <value>اختر كلمة مرور مختلفة عن السابقة.</value>
+  <data name="Success" xml:space="preserve">
+    <value>تم تغيير كلمة المرور بنجاح.</value>
   </data>
-  <data name="Error">
-    <value>تعذر الحفظ. سجل الدخول مجددًا ثم أعد المحاولة.</value>
+  <data name="GenerateResetLink" xml:space="preserve">
+    <value>إعادة تعيين كلمة المرور</value>
   </data>
-  <data name="Success">
-    <value>تم تغيير كلمة المرور دون إنهاء الجلسة.</value>
+  <data name="ResetLinkTitle" xml:space="preserve">
+    <value>رابط إعادة تعيين كلمة المرور</value>
+  </data>
+  <data name="CopyLink" xml:space="preserve">
+    <value>نسخ الرابط</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>تم النسخ!</value>
+  </data>
+  <data name="ResetLinkHelp" xml:space="preserve">
+    <value>شارك هذا الرابط مرة واحدة مع صاحب الحساب. سينتهي بعد الاستخدام.</value>
+  </data>
+  <data name="ResetTitle" xml:space="preserve">
+    <value>كلمة مرور جديدة</value>
+  </data>
+  <data name="ResetBtn" xml:space="preserve">
+    <value>حفظ كلمة المرور</value>
+  </data>
+  <data name="ResetSuccess" xml:space="preserve">
+    <value>تمت إعادة تعيين كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.</value>
+  </data>
+  <data name="InvalidResetLink" xml:space="preserve">
+    <value>رابط غير صالح أو منتهي الصلاحية أو مستخدم بالفعل.</value>
+  </data>
+  <data name="MissingUser" xml:space="preserve">
+    <value>المستخدم غير موجود.</value>
   </data>
 </root>

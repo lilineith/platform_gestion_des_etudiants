@@ -1,31 +1,475 @@
-html {
-  font-size: 14px;
+/* ============================================================
+   GestionScolarite - Thème clair #FFF1E8 + centrage vertical
+   Fichier : wwwroot/css/site.css
+   ============================================================ */
+
+html,
+body {
+    height: 100%;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
+:root {
+    --gc-bg: #FFF1E8;
+    --gc-surface: #FFFFFF;
+    --gc-surface-soft: #FFF8F3;
+    --gc-ink: #02024F;
+    --gc-primary: #660033;
+    --gc-primary-2: #852C58;
+    --gc-berry: #991E5D;
+    --gc-accent: #CC287C;
+    --gc-soft-pink: #FFABD5;
+    --gc-border: #F3C6DA;
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    --bs-body-bg: var(--gc-bg);
+    --bs-body-color: var(--gc-ink);
+    --bs-primary: var(--gc-primary);
+    --bs-primary-rgb: 102, 0, 51;
+    --bs-secondary: var(--gc-primary-2);
+    --bs-secondary-rgb: 133, 44, 88;
+    --bs-link-color: var(--gc-berry);
+    --bs-link-hover-color: var(--gc-primary);
+    --bs-border-color: var(--gc-border);
 }
 
 body {
-  margin-bottom: 60px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+    background-color: var(--gc-bg);
+    color: var(--gc-ink);
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+header {
+    flex-shrink: 0;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+main {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.footer {
+    flex-shrink: 0;
+    line-height: 60px;
+    background-color: var(--gc-bg);
+    border-top: 1px solid var(--gc-border) !important;
+}
+
+a {
+    color: var(--gc-berry);
+}
+
+    a:hover {
+        color: var(--gc-primary);
+    }
+
+/* ============================================================
+   Navbar
+   ============================================================ */
+.navbar {
+    background-color: var(--gc-bg);
+    border-bottom-color: var(--gc-border) !important;
+}
+
+.navbar-brand {
+    color: var(--gc-primary) !important;
+}
+
+.navbar .nav-link {
+    color: var(--gc-ink);
+}
+
+    .navbar .nav-link:hover,
+    .navbar .nav-link:focus {
+        color: var(--gc-primary);
+        background-color: var(--gc-soft-pink);
+        border-radius: .375rem;
+    }
+
+.navbar-toggler {
+    border-color: var(--gc-primary-2);
+}
+
+/* ============================================================
+   Cards, listes, tableaux
+   ============================================================ */
+.card,
+.list-group-item {
+    background-color: var(--gc-surface);
+    border-color: var(--gc-border);
+}
+
+.card-header {
+    background-color: var(--gc-surface-soft);
+    border-bottom-color: var(--gc-border);
+    color: var(--gc-primary);
+}
+
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--gc-ink);
+    --bs-table-border-color: var(--gc-border);
+}
+
+    .table thead th {
+        background-color: var(--gc-surface-soft);
+        color: var(--gc-primary);
+        border-bottom-color: var(--gc-border);
+    }
+
+.table-hover tbody tr:hover > *,
+.table-striped tbody tr:nth-of-type(odd) > * {
+    --bs-table-accent-bg: rgba(255, 171, 213, 0.22);
+}
+
+/* ============================================================
+   Formulaires
+   ============================================================ */
+.form-control,
+.form-select {
+    background-color: var(--gc-surface);
+    border-color: var(--gc-border);
+    color: var(--gc-ink);
+}
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--gc-accent);
+        box-shadow: 0 0 0 .25rem rgba(204, 40, 124, .2);
+    }
+
+.form-label {
+    color: var(--gc-primary);
+    font-weight: 500;
+}
+
+.form-check-input:checked {
+    background-color: var(--gc-primary);
+    border-color: var(--gc-primary);
+}
+
+/* ============================================================
+   Boutons
+   ============================================================ */
+.btn-primary {
+    --bs-btn-bg: var(--gc-primary);
+    --bs-btn-border-color: var(--gc-primary);
+    --bs-btn-hover-bg: var(--gc-primary-2);
+    --bs-btn-hover-border-color: var(--gc-primary-2);
+    --bs-btn-active-bg: var(--gc-berry);
+    --bs-btn-active-border-color: var(--gc-berry);
+    --bs-btn-color: #fff;
+}
+
+.btn-secondary {
+    --bs-btn-bg: var(--gc-primary-2);
+    --bs-btn-border-color: var(--gc-primary-2);
+    --bs-btn-hover-bg: var(--gc-berry);
+    --bs-btn-hover-border-color: var(--gc-berry);
+    --bs-btn-color: #fff;
+}
+
+.btn-success {
+    --bs-btn-bg: var(--gc-berry);
+    --bs-btn-border-color: var(--gc-berry);
+    --bs-btn-hover-bg: var(--gc-primary);
+    --bs-btn-hover-border-color: var(--gc-primary);
+    --bs-btn-color: #fff;
+}
+
+.btn-info {
+    --bs-btn-bg: var(--gc-soft-pink);
+    --bs-btn-border-color: var(--gc-soft-pink);
+    --bs-btn-color: var(--gc-ink);
+    --bs-btn-hover-bg: #FF95C9;
+    --bs-btn-hover-border-color: #FF95C9;
+    --bs-btn-hover-color: var(--gc-ink);
+}
+
+.btn-warning {
+    --bs-btn-bg: #FFD6E8;
+    --bs-btn-border-color: var(--gc-soft-pink);
+    --bs-btn-color: var(--gc-primary);
+    --bs-btn-hover-bg: var(--gc-soft-pink);
+    --bs-btn-hover-border-color: var(--gc-soft-pink);
+    --bs-btn-hover-color: var(--gc-primary);
+}
+
+.btn-danger {
+    --bs-btn-bg: var(--gc-primary);
+    --bs-btn-border-color: var(--gc-primary);
+    --bs-btn-hover-bg: #4A0025;
+    --bs-btn-hover-border-color: #4A0025;
+    --bs-btn-color: #fff;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--gc-primary);
+    --bs-btn-border-color: var(--gc-primary);
+    --bs-btn-hover-bg: var(--gc-primary);
+    --bs-btn-hover-border-color: var(--gc-primary);
+    --bs-btn-hover-color: #fff;
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--gc-primary-2);
+    --bs-btn-border-color: var(--gc-primary-2);
+    --bs-btn-hover-bg: var(--gc-primary-2);
+    --bs-btn-hover-border-color: var(--gc-primary-2);
+    --bs-btn-hover-color: #fff;
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--gc-berry);
+    --bs-btn-border-color: var(--gc-berry);
+    --bs-btn-hover-bg: var(--gc-berry);
+    --bs-btn-hover-border-color: var(--gc-berry);
+    --bs-btn-hover-color: #fff;
+}
+
+/* ============================================================
+   Alertes
+   ============================================================ */
+.alert-success {
+    background-color: #F6D9E7;
+    border-color: var(--gc-soft-pink);
+    color: var(--gc-primary);
+}
+
+.alert-info {
+    background-color: var(--gc-bg);
+    border-color: var(--gc-soft-pink);
+    color: var(--gc-ink);
+}
+
+.alert-warning {
+    background-color: #FFE3F0;
+    border-color: var(--gc-soft-pink);
+    color: var(--gc-primary);
+}
+
+.alert-danger {
+    background-color: #F8DCE5;
+    border-color: #E6A3BC;
+    color: #660033;
+}
+
+/* ============================================================
+   Badges
+   ============================================================ */
+.badge.bg-primary {
+    background-color: var(--gc-primary) !important;
+}
+
+.badge.bg-secondary {
+    background-color: var(--gc-primary-2) !important;
+}
+
+.badge.bg-success {
+    background-color: var(--gc-berry) !important;
+}
+
+.badge.bg-info {
+    background-color: var(--gc-soft-pink) !important;
+    color: var(--gc-ink) !important;
+}
+
+.badge.bg-warning {
+    background-color: #FFD6E8 !important;
+    color: var(--gc-primary) !important;
+}
+
+.badge.bg-danger {
+    background-color: var(--gc-primary) !important;
+}
+
+/* ============================================================
+   Dropdown
+   ============================================================ */
+.dropdown-menu {
+    border-color: var(--gc-border);
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: var(--gc-soft-pink);
+    color: var(--gc-primary);
+}
+
+/* ============================================================
+   Titres & utilitaires
+   ============================================================ */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--gc-ink);
+}
+
+.text-primary {
+    color: var(--gc-primary) !important;
+}
+
+.text-success {
+    color: var(--gc-berry) !important;
+}
+
+.text-info {
+    color: var(--gc-accent) !important;
+}
+
+/* ============================================================
+   Page Login (Layout = null) - carte centrée EMSI sur fond beige
+   ============================================================ */
+body.login-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+    background-color: var(--gc-bg);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 460px;
+    background: var(--gc-surface);
+    border-radius: 14px;
+    box-shadow: 0 6px 30px rgba(102, 0, 51, 0.10);
+    padding: 36px 40px 40px;
+}
+
+.emsi-logo-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+
+    .emsi-logo-wrap img {
+        max-height: 68px;
+        width: auto;
+    }
+
+.emsi-fallback {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: Arial, sans-serif;
+}
+
+    .emsi-fallback .badge-box {
+        background: #4f6f52;
+        color: #fff;
+        font-weight: 700;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 18px;
+    }
+
+    .emsi-fallback .emsi-text strong {
+        display: block;
+        color: #2f6b3b;
+        font-size: 13px;
+        line-height: 1.15;
+    }
+
+    .emsi-fallback .emsi-text small {
+        color: #555;
+        font-size: 10px;
+        letter-spacing: .4px;
+    }
+
+.login-title {
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.45rem;
+    color: #111;
+    margin-bottom: 24px;
+}
+
+.role-box {
+    background: #f3f4f6;
+    border-radius: 8px;
+    padding: 8px 14px 6px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #9ca3af;
+}
+
+    .role-box label {
+        display: block;
+        font-size: .78rem;
+        color: #374151;
+        margin-bottom: 2px;
+    }
+
+    .role-box select {
+        border: none;
+        background: transparent;
+        width: 100%;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #111;
+        outline: none;
+        padding-bottom: 2px;
+        cursor: pointer;
+    }
+
+.btn-login-main {
+    width: 100%;
+    background: var(--gc-surface);
+    border: 1px solid var(--gc-border);
+    border-radius: 8px;
+    padding: 11px 16px;
+    font-weight: 700;
+    color: var(--gc-primary);
+    box-shadow: 0 1px 3px rgba(102, 0, 51, 0.06);
+    transition: all .15s ease;
+}
+
+    .btn-login-main:hover {
+        background: var(--gc-surface-soft);
+        border-color: var(--gc-primary-2);
+    }
+
+.btn-login-primary {
+    width: 100%;
+    background: var(--gc-primary);
+    border: 1px solid var(--gc-primary);
+    border-radius: 8px;
+    padding: 11px 16px;
+    font-weight: 700;
+    color: #fff;
+}
+
+    .btn-login-primary:hover {
+        background: var(--gc-primary-2);
+        border-color: var(--gc-primary-2);
+        color: #fff;
+    }
+
+.back-role-link {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: .9rem;
+    color: var(--gc-primary);
+    text-decoration: none;
+}
+
+    .back-role-link:hover {
+        text-decoration: underline;
+    }
+
+/* ============================================================
+   Petits ajustements responsive
+   ============================================================ */
+@media (max-width: 576px) {
+    .login-card {
+        padding: 28px 22px 30px;
+    }
+
+    .footer {
+        line-height: normal;
+        padding: 12px 0;
+        text-align: center;
+    }
 }
