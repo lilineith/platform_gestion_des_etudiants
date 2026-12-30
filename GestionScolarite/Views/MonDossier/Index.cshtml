@@ -1,79 +1,101 @@
 @model GestionScolarite.Models.MonDossierViewModel
+@using GestionScolarite.Services
 @{
-    ViewData["Title"] = "Mon dossier";
+    ViewData["Title"] = Textes.T("Mon dossier", "My file", "ملفي");
+    ViewData["WideMain"] = true;
 }
 
-<h1>Mon dossier</h1>
+<div class="dash-wrap">
+    <section class="dash-hero mb-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <div>
+                <div class="dash-eyebrow">
+                    <span class="dash-dot"></span>
+                    @Textes.T("DOSSIER ÉTUDIANT", "STUDENT RECORD", "ملف الطالب") • @Model.Annee
+                </div>
+                <h1 class="dash-hero-title mb-1">@Model.Nom</h1>
+                <p class="dash-hero-sub mb-0">
+                    @Textes.T("Moyenne pondérée :", "Weighted average:", "المعدل الموزون:") <strong>@Model.MoyenneTexte</strong>
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <form method="get" class="d-flex align-items-center gap-2">
+                    <label for="annee" class="form-label mb-0 text-white">@Textes.T("Année", "Year", "السنة")</label>
+                    <select id="annee" name="annee" class="form-select" onchange="this.form.submit()">
+                        @foreach (var a in Model.Annees)
+                        {
+                            <option value="@a" selected="@(a == Model.Annee ? "selected" : null)">@a</option>
+                        }
+                    </select>
+                </form>
+                <a class="btn btn-dash-accent" asp-action="Bulletin" asp-route-annee="@Model.Annee">
+                    @Textes.T("Bulletin PDF", "PDF Report", "كشف PDF")
+                </a>
+            </div>
+        </div>
+    </section>
 
-<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-    <form method="get" class="d-flex align-items-center gap-2">
-        <label for="annee" class="form-label mb-0">Année</label>
-        <select id="annee" name="annee" class="form-select" onchange="this.form.submit()">
-            @foreach (var a in Model.Annees)
+    <h2 class="h4 mb-3">@Textes.T("Modules & Notes", "Modules & Grades", "الوحدات والنقط")</h2>
+    <div class="table-responsive mb-4">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>@Textes.T("Module", "Module", "الوحدة")</th>
+                    <th class="text-center">@Textes.T("Coef.", "Weight", "المعامل")</th>
+                    <th class="text-center">@Textes.T("Contrôle", "Continuous", "المراقبة")</th>
+                    <th class="text-center">@Textes.T("Examen", "Exam", "الامتحان")</th>
+                    <th class="text-center">@Textes.T("Rattrapage", "Resit", "الاستدراك")</th>
+                    <th class="text-center">@Textes.T("Note", "Grade", "النقطة")</th>
+                    <th class="text-center">@Textes.T("Statut", "Status", "الحالة")</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var ligne in Model.Lignes)
             {
-                <option value="@a" selected="@(a == Model.Annee ? "selected" : null)">@a</option>
+                <tr>
+                    <td><strong>@ligne.ModuleIntitule</strong></td>
+                    <td class="text-center">@ligne.Coefficient</td>
+                    <td class="text-center">@ligne.ControleTexte</td>
+                    <td class="text-center">@ligne.ExamenTexte</td>
+                    <td class="text-center">@ligne.RattrapageTexte</td>
+                    <td class="text-center"><strong>@ligne.NoteTexte</strong></td>
+                    <td class="text-center">@ligne.Statut</td>
+                </tr>
             }
-        </select>
-    </form>
-
-    <a class="btn btn-primary" asp-action="Bulletin" asp-route-annee="@Model.Annee">
-        Télécharger le bulletin PDF
-    </a>
-</div>
-
-<p class="text-muted">
-    Étudiant : <strong>@Model.Nom</strong> — Année : <strong>@Model.Annee</strong>
-</p>
-
-<div class="card mb-3">
-    <div class="card-body">
-        <strong>Moyenne pondérée :</strong> @Model.MoyenneTexte
+            @if (!Model.Lignes.Any())
+            {
+                <tr><td colspan="7" class="text-center text-muted">@Textes.T("Aucun module pour cette année.", "No module for this year.", "لا توجد وحدات.")</td></tr>
+            }
+            </tbody>
+        </table>
     </div>
-</div>
 
-<div class="table-responsive">
-    <table class="table table-striped align-middle">
-        <thead>
-            <tr>
-                <th>Module</th>
-                <th>Coef.</th>
-                <th>Contrôle</th>
-                <th>Examen</th>
-                <th>Rattrapage</th>
-                <th>Note</th>
-                <th>Statut</th>
-            </tr>
-        </thead>
-        <tbody>
-        @foreach (var ligne in Model.Lignes)
-        {
-            <tr>
-                <td>@ligne.ModuleIntitule</td>
-                <td>@ligne.Coefficient</td>
-                <td>@ligne.ControleTexte</td>
-                <td>@ligne.ExamenTexte</td>
-                <td>@ligne.RattrapageTexte</td>
-                <td><strong>@ligne.NoteTexte</strong></td>
-                <td>@ligne.Statut</td>
-            </tr>
-        }
-        @if (!Model.Lignes.Any())
-        {
-            <tr>
-                <td colspan="7" class="text-center text-muted">Aucun module pour cette année.</td>
-            </tr>
-        }
-        </tbody>
-    </table>
-</div>
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+        <h2 class="h4 mb-0">@Textes.T("Absences", "Absences", "الغيابات")</h2>
+        <a class="btn btn-sm btn-outline-primary" asp-action="Absences" asp-route-annee="@Model.Annee">
+            @Textes.T("Voir toutes les absences", "View all absences", "عرض كل الغيابات")
+        </a>
+    </div>
 
-@if (Model.Absences.Any())
-{
-    <h2 class="h5 mt-4">Absences</h2>
-    <ul>
-    @foreach (var a in Model.Absences)
+    @if (Model.Absences.Any())
     {
-        <li>Séance du @a.Seance.ToString("g") — @(a.Etat == "J" ? "Justifiée" : "Non justifiée")</li>
+        <div class="card">
+            <div class="card-body">
+                <ul class="mb-0">
+                @foreach (var a in Model.Absences)
+                {
+                    <li>
+                        <strong>@a.ModuleIntitule</strong> —
+                        @Textes.T("Séance du", "Session of", "حصة يوم") @a.Seance.ToString("g")
+                        — @(a.Etat == "J" ? Textes.T("Justifiée", "Excused", "مبررة") : Textes.T("Non justifiée", "Unexcused", "غير مبررة"))
+                    </li>
+                }
+                </ul>
+            </div>
+        </div>
     }
-    </ul>
-}
+    else
+    {
+        <p class="text-muted">@Textes.T("Aucune absence enregistrée pour cette année.", "No absence recorded for this year.", "لا توجد غيابات مسجلة لهذه السنة.")</p>
+    }
+</div>

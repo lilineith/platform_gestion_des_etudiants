@@ -16,6 +16,12 @@ public sealed class HomeDashboardViewModel
     public int? InscriptionsAnnee { get; init; }
     public int? ModulesNotesAnnee { get; init; }
     public int? AbsencesNonJustifieesAnnee { get; init; }
+    public int? AbsencesJustifieesAnnee { get; init; }
+    public int? PresencesAnnee { get; init; }
+    public decimal? TauxEvaluation { get; init; }
+
+    public string TauxEvaluationTexte =>
+        TauxEvaluation.HasValue ? $"{TauxEvaluation.Value:0}%" : "—";
 
     // Enseignant
     public int? MesModulesAffectes { get; init; }

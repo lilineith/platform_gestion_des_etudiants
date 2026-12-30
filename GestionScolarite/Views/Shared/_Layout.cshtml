@@ -1,4 +1,5 @@
 @using System.Globalization
+@using GestionScolarite.Services
 @inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.SaisieGroupe> GroupeTexte
 @inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.SharedResource> Localizer
 @inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.EnseignantsController> MenuProf
@@ -11,6 +12,9 @@
     bool admin = connecte && User.IsInRole("Admin");
     bool prof = connecte && User.IsInRole("Enseignant");
     bool etudiant = connecte && User.IsInRole("Etudiant");
+    bool wideMain = ViewData["WideMain"] as bool? == true;
+
+    string bodyTheme = admin ? "theme-navy" : ((prof || etudiant) ? "theme-burgundy" : "theme-public");
 }
 <!DOCTYPE html>
 <html lang="@culture.Name" dir="@(culture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
@@ -23,16 +27,20 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/GestionScolarite.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="@bodyTheme">
+    <a class="visually-hidden-focusable skip-link" href="#main-content">
+        @Textes.T("Aller au contenu", "Skip to content", "تخطى إلى المحتوى")
+    </a>
+
     <header class="flex-shrink-0">
-        <nav class="navbar navbar-expand-xl navbar-light border-bottom shadow-sm">
-            <div class="container-fluid">
-                <a class="navbar-brand fw-bold text-primary" asp-controller="Home" asp-action="Index">Portail</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Menu">
+        <nav class="navbar navbar-expand-xl navbar-dark shadow-sm" aria-label="@Textes.T("Menu principal", "Main menu", "القائمة الرئيسية")">
+            <div class="container-fluid px-3 px-lg-5">
+                <a class="navbar-brand fw-bold me-lg-4" asp-controller="Home" asp-action="Index">Portail</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="@Textes.T("Ouvrir le menu", "Toggle navigation", "فتح القائمة")">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="menu">
-                    <div class="navbar-nav flex-grow-1 flex-wrap">
+                    <div class="navbar-nav flex-grow-1 flex-wrap align-items-center">
                         <a class="nav-link" asp-controller="Home" asp-action="Index">@Localizer["Home"]</a>
                         @if (admin)
                         {
@@ -42,15 +50,20 @@
                             <a class="nav-link" asp-controller="Modules" asp-action="Index">@Localizer["Modules"]</a>
                             <a class="nav-link" asp-controller="Notes" asp-action="Index">@GroupeTexte["Notes"]</a>
                             <a class="nav-link" asp-controller="Absences" asp-action="Index">@GroupeTexte["Attendance"]</a>
-                            <a class="nav-link" asp-controller="Statistiques" asp-action="Index">Statistiques</a>
+                            <a class="nav-link" asp-controller="Statistiques" asp-action="Index">
+                                @Textes.T("Statistiques", "Statistics", "إحصائيات")
+                            </a>
                         }
                         else if (prof)
                         {
                             <a class="nav-link" asp-controller="Affectations" asp-action="MesModules">@Affect["Mine"]</a>
+                            <a class="nav-link" asp-controller="Notes" asp-action="Index">@GroupeTexte["Notes"]</a>
+                            <a class="nav-link" asp-controller="Absences" asp-action="Index">@GroupeTexte["Attendance"]</a>
                         }
                         else if (etudiant)
                         {
                             <a class="nav-link" asp-controller="MonDossier" asp-action="Index">@MenuEtudiant["Mine"]</a>
+                            <a class="nav-link" asp-controller="MonDossier" asp-action="Absences">@Textes.T("Absences", "Absences", "الغيابات")</a>
                         }
                         <a class="nav-link" asp-controller="Home" asp-action="Privacy">@Localizer["Privacy"]</a>
                     </div>
@@ -59,7 +72,8 @@
                         @if (connecte)
                         {
                             <div class="dropdown">
-                                <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                <button type="button" class="btn btn-outline-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"
+                                        aria-label="@Textes.T("Menu du compte", "Account menu", "قائمة الحساب")">
                                     <bdi>@User.Identity?.Name</bdi>
                                 </button>
                                 <div class="dropdown-menu dropdown-menu-end">
@@ -69,11 +83,11 @@
                                     }
                                     else if (prof)
                                     {
-                                        <span class="dropdown-item-text fw-bold text-success">@Localizer["Teacher"]</span>
+                                        <span class="dropdown-item-text fw-bold text-danger">@Localizer["Teacher"]</span>
                                     }
                                     else if (etudiant)
                                     {
-                                        <span class="dropdown-item-text fw-bold text-info">@Localizer["Student"]</span>
+                                        <span class="dropdown-item-text fw-bold text-danger">@Localizer["Student"]</span>
                                     }
 
                                     <hr class="dropdown-divider" />
@@ -96,7 +110,7 @@
                         }
                         else
                         {
-                            <a class="btn btn-primary" asp-controller="Account" asp-action="Login">@Localizer["Login"]</a>
+                            <a class="btn btn-light fw-semibold" asp-controller="Account" asp-action="Login">@Localizer["Login"]</a>
                         }
                     </div>
                 </div>
@@ -104,17 +118,13 @@
         </nav>
     </header>
 
-    <main class="container flex-grow-1 d-flex flex-column justify-content-center py-4">
+    <main id="main-content" tabindex="-1"
+          class="@(wideMain
+              ? "container-fluid px-3 px-lg-5 flex-grow-1 d-flex flex-column justify-content-start py-3"
+              : "container flex-grow-1 d-flex flex-column justify-content-center py-4")">
         <partial name="_ResetLinkBanner" />
         @RenderBody()
     </main>
-
-    <footer class="footer text-muted flex-shrink-0">
-        <div class="container">
-            &copy; @DateTime.Now.Year - Portail -
-            <a asp-controller="Home" asp-action="Privacy">@Localizer["Privacy"]</a>
-        </div>
-    </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

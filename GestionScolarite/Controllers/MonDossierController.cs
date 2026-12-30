@@ -5,7 +5,6 @@ using GestionScolarite.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Razor.Compilation;
 using Microsoft.EntityFrameworkCore;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -42,6 +41,13 @@ public class MonDossierController(ScolariteContext db, UserManager<ApplicationUs
         var notes = await db.EvaluationsSuivi.AsNoTracking().Where(n => ids.Contains(n.InscriptionId))
             .ToDictionaryAsync(n => n.InscriptionId);
 
+        var presencesBrutes = await db.PresencesSuivi.AsNoTracking()
+            .Where(a => ids.Contains(a.InscriptionId) && (a.Etat == "A" || a.Etat == "J"))
+            .OrderByDescending(a => a.Seance)
+            .ToListAsync();
+
+        var moduleParInscription = lignes.ToDictionary(l => l.InscriptionId, l => l.Module.Intitule);
+
         var moyenne = ResultatsScolaires.CalculerMoyenne(
             lignes.Select(i => (i.Note, (decimal)i.Module.Coefficient)));
 
@@ -69,11 +75,12 @@ public class MonDossierController(ScolariteContext db, UserManager<ApplicationUs
                     Statut = l.Statut ?? ""
                 };
             }).ToList(),
-            Absences = await db.PresencesSuivi.AsNoTracking()
-                .Where(a => ids.Contains(a.InscriptionId) && (a.Etat == "A" || a.Etat == "J"))
-                .OrderByDescending(a => a.Seance)
-                .Select(a => new AbsenceViewModel { Seance = a.Seance, Etat = a.Etat })
-                .ToListAsync()
+            Absences = presencesBrutes.Select(a => new AbsenceViewModel
+            {
+                ModuleIntitule = moduleParInscription.GetValueOrDefault(a.InscriptionId, ""),
+                Seance = a.Seance,
+                Etat = a.Etat
+            }).ToList()
         };
 
         return (viewModel, null);
@@ -88,12 +95,60 @@ public class MonDossierController(ScolariteContext db, UserManager<ApplicationUs
     }
 
     [HttpGet]
+    public async Task<IActionResult> Absences(string? annee = null)
+    {
+        var compte = await users.GetUserAsync(User);
+        if (compte == null || !compte.EstActif || !await users.IsInRoleAsync(compte, "Etudiant"))
+            return Forbid();
+
+        var fiche = await db.Etudiants.AsNoTracking().SingleOrDefaultAsync(e => e.UserId == compte.Id);
+        if (fiche == null) return Forbid();
+
+        var inscriptions = db.InscriptionModules.AsNoTracking().Where(i => i.EtudiantId == fiche.EtudiantId);
+        var annees = await inscriptions.Select(i => i.AnneeUniversitaire).Distinct().OrderByDescending(a => a).ToListAsync();
+
+        annee ??= annees.Contains(InscriptionService.Annee) ? InscriptionService.Annee :
+            annees.FirstOrDefault() ?? InscriptionService.Annee;
+
+        if (annees.Count > 0 && !annees.Contains(annee))
+            annee = annees.First();
+
+        var lignes = await inscriptions.Where(i => i.AnneeUniversitaire == annee)
+            .Include(i => i.Module).ThenInclude(m => m.Filiere).ToListAsync();
+        await textes.TraduireModulesAsync(lignes.Select(i => i.Module).ToList());
+
+        var ids = lignes.Select(i => i.InscriptionId).ToList();
+        var moduleParInscription = lignes.ToDictionary(l => l.InscriptionId, l => l.Module.Intitule);
+
+        var presences = ids.Count == 0
+            ? new List<SuiviPresence>()
+            : await db.PresencesSuivi.AsNoTracking()
+                .Where(a => ids.Contains(a.InscriptionId) && (a.Etat == "A" || a.Etat == "J"))
+                .OrderByDescending(a => a.Seance)
+                .ToListAsync();
+
+        var vm = new MesAbsencesViewModel
+        {
+            Nom = $"{fiche.Prenom} {fiche.Nom}",
+            Annee = annee,
+            Annees = annees,
+            Absences = presences.Select(a => new AbsenceViewModel
+            {
+                ModuleIntitule = moduleParInscription.GetValueOrDefault(a.InscriptionId, ""),
+                Seance = a.Seance,
+                Etat = a.Etat
+            }).ToList()
+        };
+
+        return View(vm);
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Bulletin(string? annee)
     {
         var (vm, error) = await ChargerDossierAsync(annee);
         if (error != null) return error;
 
-        // On reconstruit un DossierPersonnel pour le PDF (ou on génère directement depuis le VM)
         var pdf = GenererBulletinPdf(vm!);
         var nomFichier = $"Bulletin_{vm!.Nom.Replace(' ', '_')}_{vm.Annee}.pdf";
         return File(pdf, "application/pdf", nomFichier);
@@ -115,7 +170,7 @@ public class MonDossierController(ScolariteContext db, UserManager<ApplicationUs
             {
                 page.Size(PageSizes.A4);
                 page.Margin(30);
-                page.DefaultTextStyle(x => x.FontSize(10).FontFamily("Arial"));
+                page.DefaultTextStyle(x => x.FontSize(10).FontFamily("Lato"));
 
                 page.Header().Column(col =>
                 {

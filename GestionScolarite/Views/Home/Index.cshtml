@@ -1,168 +1,260 @@
 ﻿@model GestionScolarite.Models.HomeDashboardViewModel
+@using GestionScolarite.Services
 @inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.SharedResource> Localizer
-@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.SaisieGroupe> GroupeTexte
 @inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.EnseignantsController> MenuProf
+@inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.SaisieGroupe> GroupeTexte
 @inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.AffectationsController> Affect
 @inject Microsoft.Extensions.Localization.IStringLocalizer<GestionScolarite.Controllers.EtudiantsController> MenuEtudiant
 @{
     ViewData["Title"] = Localizer["Home"].Value;
+    ViewData["WideMain"] = true;
+    var statusMsg = (ViewData["SeedStatus"] as string) ?? (ViewData["AutoSeed"] as string);
+    var isError = statusMsg != null && statusMsg.StartsWith("ERR");
 }
 
-<div class="text-center mx-auto" style="max-width: 980px;">
+<div class="dash-wrap w-100">
+    @if (!string.IsNullOrWhiteSpace(statusMsg))
+    {
+        <div class="alert @(isError ? "alert-danger" : "alert-success") alert-dismissible fade show" role="alert">
+            @statusMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["SeedMessage"] is string seedOk)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @seedOk
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["SeedError"] is string seedErr)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>Erreur seed :</strong> @seedErr
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
     @if (Model.Role == "Admin")
     {
-        <h1 class="display-6 fw-bold text-primary mb-2">Bienvenue, @Model.DisplayName</h1>
-        <p class="text-muted mb-4">Administrateur — année @Model.AnneeScolaire</p>
+        <section class="dash-hero mb-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 position-relative">
+                <div>
+                    <div class="dash-eyebrow">
+                        <span class="dash-dot"></span>
+                        @Textes.T("ESPACE ADMINISTRATION", "ADMINISTRATION", "فضاء الإدارة")
+                        <span class="mx-1">•</span>
+                        @Textes.T("ANNÉE", "YEAR", "السنة") @Model.AnneeScolaire
+                    </div>
+                    <h1 class="dash-hero-title mb-2">@Textes.T("Tableau de bord", "Dashboard", "لوحة التحكم")</h1>
+                    <p class="dash-hero-sub mb-0">
+                        @Textes.T("Bienvenue, ", "Welcome, ", "مرحباً، ")<strong>@Model.DisplayName</strong> —
+                        @Textes.T("vue d'ensemble des effectifs, des évaluations et de l'assiduité.", "overview of enrollment, grading and attendance.", "نظرة شاملة على الأعداد والتقييمات والحضور.")
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <form method="post" action="/Statistiques/GenererDonneesTest">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="returnUrl" value="/Home/Index" />
+                        <button type="submit" class="btn btn-dash-accent d-inline-flex align-items-center gap-2">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                            @Textes.T("Régénérer données", "Re-seed data", "توليد بيانات")
+                        </button>
+                    </form>
+                    <a class="btn btn-dash-ghost d-inline-flex align-items-center gap-2" asp-controller="Statistiques" asp-action="Index">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+                        @Textes.T("Statistiques", "Statistics", "إحصائيات")
+                    </a>
+                    <a class="btn btn-dash-ghost d-inline-flex align-items-center gap-2" asp-controller="Notes" asp-action="Index">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                        @Textes.T("Saisie des notes", "Grade entry", "إدخال النقط")
+                    </a>
+                </div>
+            </div>
+        </section>
 
-        <div class="row g-3 mb-4 text-start">
-            <div class="col-6 col-md-3">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <div class="text-muted small">@Localizer["Students"]</div>
-                        <div class="fs-3 fw-bold text-primary">@Model.TotalEtudiants</div>
+        <div class="row g-3 g-lg-4 flex-grow-1">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="kpi-label">@Localizer["Students"]</span>
+                        <span class="kpi-icon kpi-icon-navy"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
                     </div>
+                    <div class="kpi-value">@Model.TotalEtudiants</div>
+                    <div class="kpi-meta">@Textes.T("Étudiants inscrits au répertoire", "Students in directory", "الطلاب المسجلون")</div>
                 </div>
             </div>
-            <div class="col-6 col-md-3">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <div class="text-muted small">@MenuProf["List"]</div>
-                        <div class="fs-3 fw-bold text-primary">@Model.TotalEnseignants</div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="kpi-label">@MenuProf["List"]</span>
+                        <span class="kpi-icon kpi-icon-berry"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
                     </div>
+                    <div class="kpi-value">@Model.TotalEnseignants</div>
+                    <div class="kpi-meta">@Textes.T("Enseignants et affectations actives", "Teachers and assignments", "الأساتذة والتكليفات")</div>
                 </div>
             </div>
-            <div class="col-6 col-md-3">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <div class="text-muted small">@Localizer["Programs"]</div>
-                        <div class="fs-3 fw-bold text-primary">@Model.TotalFilieres</div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="kpi-label">@Localizer["Programs"]</span>
+                        <span class="kpi-icon kpi-icon-pink"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg></span>
                     </div>
+                    <div class="kpi-value">@Model.TotalFilieres</div>
+                    <div class="kpi-meta">@Textes.T("Filières pédagogiques", "Academic programs", "الشعب الدراسية")</div>
                 </div>
             </div>
-            <div class="col-6 col-md-3">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <div class="text-muted small">@Localizer["Modules"]</div>
-                        <div class="fs-3 fw-bold text-primary">@Model.TotalModules</div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="kpi-label">@Localizer["Modules"]</span>
+                        <span class="kpi-icon kpi-icon-navy"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
                     </div>
+                    <div class="kpi-value">@Model.TotalModules</div>
+                    <div class="kpi-meta">@Textes.T("Unités d'enseignement configurées", "Configured teaching units", "الوحدات التعليمية")</div>
                 </div>
             </div>
-            <div class="col-6 col-md-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <div class="text-muted small">Inscriptions @Model.AnneeScolaire</div>
-                        <div class="fs-4 fw-bold text-primary">@Model.InscriptionsAnnee</div>
-                    </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card h-100">
+                    <div class="kpi-label mb-2">@Textes.T("Inscriptions", "Enrollments", "التسجيلات") @Model.AnneeScolaire</div>
+                    <div class="kpi-value">@Model.InscriptionsAnnee</div>
+                    <div class="kpi-meta">@Textes.T("Lignes d'inscription aux modules", "Module enrollment rows", "سجلات الوحدات")</div>
                 </div>
             </div>
-            <div class="col-6 col-md-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <div class="text-muted small">Modules notés @Model.AnneeScolaire</div>
-                        <div class="fs-4 fw-bold text-primary">@Model.ModulesNotesAnnee</div>
-                    </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card h-100">
+                    <div class="kpi-label mb-2">@Textes.T("Modules notés", "Graded modules", "الوحدات المقيّمة")</div>
+                    <div class="kpi-value">@Model.ModulesNotesAnnee</div>
+                    <div class="kpi-meta">@Textes.T("Sur", "Out of", "من أصل") @Model.InscriptionsAnnee @Textes.T("inscriptions", "enrollments", "تسجيلات")</div>
                 </div>
             </div>
-            <div class="col-12 col-md-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <div class="text-muted small">Absences non justifiées @Model.AnneeScolaire</div>
-                        <div class="fs-4 fw-bold text-primary">@Model.AbsencesNonJustifieesAnnee</div>
-                    </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card h-100">
+                    <div class="kpi-label mb-2">@Textes.T("Absences non justifiées", "Unexcused absences", "غيابات غير مبررة")</div>
+                    <div class="kpi-value">@Model.AbsencesNonJustifieesAnnee</div>
+                    <div class="kpi-meta">+@Model.AbsencesJustifieesAnnee @Textes.T("justifiées", "excused", "مبررة") • @Model.PresencesAnnee P</div>
                 </div>
             </div>
-        </div>
-
-        <div class="d-flex flex-wrap justify-content-center gap-2">
-            <a class="btn btn-primary px-4" asp-controller="Etudiants" asp-action="Index">@Localizer["Students"]</a>
-            <a class="btn btn-secondary px-4" asp-controller="Enseignants" asp-action="Index">@MenuProf["List"]</a>
-            <a class="btn btn-outline-primary px-4" asp-controller="Filieres" asp-action="Index">@Localizer["Programs"]</a>
-            <a class="btn btn-outline-secondary px-4" asp-controller="Modules" asp-action="Index">@Localizer["Modules"]</a>
-            <a class="btn btn-outline-primary px-4" asp-controller="Notes" asp-action="Index">@GroupeTexte["Notes"]</a>
-            <a class="btn btn-outline-secondary px-4" asp-controller="Absences" asp-action="Index">@GroupeTexte["Attendance"]</a>
-            <a class="btn btn-primary px-4" asp-controller="Statistiques" asp-action="Index">Statistiques</a>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card kpi-card-navy h-100">
+                    <div class="kpi-label text-white-50 mb-2">@Textes.T("Taux d'évaluation", "Grading progress", "نسبة التقييم")</div>
+                    <div class="kpi-value">@Model.TauxEvaluationTexte</div>
+                    <div class="kpi-progress mt-3"><div class="kpi-progress-bar" style="width: @(Model.TauxEvaluation ?? 0)%"></div></div>
+                </div>
+            </div>
         </div>
     }
     else if (Model.Role == "Enseignant")
     {
-        <h1 class="display-6 fw-bold text-primary mb-2">Bienvenue, @Model.DisplayName</h1>
-        <p class="text-muted mb-4">@Localizer["Teacher"] — année @Model.AnneeScolaire</p>
+        <section class="dash-hero mb-4">
+            <div class="dash-eyebrow">
+                <span class="dash-dot"></span>
+                @Textes.T("ESPACE ENSEIGNANT", "TEACHER SPACE", "فضاء الأستاذ") • @Model.AnneeScolaire
+            </div>
+            <h1 class="dash-hero-title mb-2">@Textes.T("Bonjour, ", "Hello, ", "مرحباً، ")<strong>@Model.DisplayName</strong></h1>
+            <p class="dash-hero-sub mb-3">
+                @Textes.T("Gérez vos modules, saisissez les notes et suivez les absences de vos étudiants.", "Manage your modules, enter grades and track student attendance.", "تدبير وحداتك، إدخال النقط ومتابعة غيابات الطلاب.")
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-dash-accent d-inline-flex align-items-center gap-2" asp-controller="Affectations" asp-action="MesModules">
+                    @Affect["Mine"]
+                </a>
+                <a class="btn btn-dash-ghost d-inline-flex align-items-center gap-2" asp-controller="Notes" asp-action="Index">
+                    @GroupeTexte["Notes"]
+                </a>
+                <a class="btn btn-dash-ghost d-inline-flex align-items-center gap-2" asp-controller="Absences" asp-action="Index">
+                    @GroupeTexte["Attendance"]
+                </a>
+            </div>
+        </section>
 
-        <div class="row g-3 mb-4 text-start justify-content-center">
+        <div class="row g-4 justify-content-center">
             <div class="col-12 col-md-5">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <div class="text-muted small">Mes modules affectés (@Model.AnneeScolaire)</div>
-                        <div class="fs-3 fw-bold text-primary">@Model.MesModulesAffectes</div>
+                <div class="kpi-card h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="kpi-label">@Textes.T("Mes modules affectés", "My assigned modules", "وحداتي المكلف بها")</span>
+                        <span class="kpi-icon kpi-icon-berry"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
                     </div>
+                    <div class="kpi-value">@Model.MesModulesAffectes</div>
+                    <div class="kpi-meta">@Textes.T("Modules/cours assignés pour", "Modules assigned for", "الوحدات المسندة لسنة") @Model.AnneeScolaire</div>
                 </div>
             </div>
             <div class="col-12 col-md-5">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <div class="text-muted small">Étudiants concernés</div>
-                        <div class="fs-3 fw-bold text-primary">@Model.MesEtudiantsSuivis</div>
+                <div class="kpi-card h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="kpi-label">@Textes.T("Étudiants concernés", "Students involved", "الطلاب المعنيون")</span>
+                        <span class="kpi-icon kpi-icon-pink"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
                     </div>
+                    <div class="kpi-value">@Model.MesEtudiantsSuivis</div>
+                    <div class="kpi-meta">@Textes.T("Étudiants inscrits dans vos modules", "Students enrolled in your modules", "الطلاب المسجلون في وحداتك")</div>
                 </div>
             </div>
         </div>
-
-        <a class="btn btn-primary btn-lg px-5" asp-controller="Affectations" asp-action="MesModules">
-            @Affect["Mine"]
-        </a>
     }
     else if (Model.Role == "Etudiant")
     {
-        <h1 class="display-6 fw-bold text-primary mb-2">Bienvenue, @Model.DisplayName</h1>
-        <p class="text-muted mb-4">
-            @Localizer["Student"]
-            @if (!string.IsNullOrWhiteSpace(Model.FiliereNom))
-            {
-                <span> — @Model.FiliereNom</span>
-            }
-            — année @Model.AnneeScolaire
-        </p>
+        <section class="dash-hero mb-4">
+            <div class="dash-eyebrow">
+                <span class="dash-dot"></span>
+                @Localizer["Student"]
+                @if (!string.IsNullOrWhiteSpace(Model.FiliereNom)) { <span>• @Model.FiliereNom</span> }
+                • @Model.AnneeScolaire
+            </div>
+            <h1 class="dash-hero-title mb-2">@Textes.T("Bonjour, ", "Hello, ", "مرحباً، ")<strong>@Model.DisplayName</strong></h1>
+            <p class="dash-hero-sub mb-3">
+                @Textes.T("Consultez vos notes, vos absences et téléchargez votre bulletin PDF.", "Check your grades, absences and download your PDF report.", "اطلع على نقطك وغياباتك وحمّل كشف النقاط.")
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-dash-accent d-inline-flex align-items-center gap-2" asp-controller="MonDossier" asp-action="Index">
+                    @MenuEtudiant["Mine"]
+                </a>
+                <a class="btn btn-dash-ghost d-inline-flex align-items-center gap-2" asp-controller="MonDossier" asp-action="Absences">
+                    @Textes.T("Mes absences", "My absences", "غياباتي")
+                </a>
+                <a class="btn btn-dash-ghost d-inline-flex align-items-center gap-2" asp-controller="MonDossier" asp-action="Bulletin">
+                    @Textes.T("Télécharger le bulletin PDF", "Download PDF report", "تحميل كشف النقاط PDF")
+                </a>
+            </div>
+        </section>
 
-        <div class="row g-3 mb-4 text-start justify-content-center">
+        <div class="row g-4 justify-content-center">
             <div class="col-12 col-md-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <div class="text-muted small">Moyenne pondérée (@Model.AnneeScolaire)</div>
-                        <div class="fs-4 fw-bold text-primary">@Model.MaMoyenneTexte</div>
-                    </div>
+                <div class="kpi-card h-100">
+                    <div class="kpi-label mb-2">@Textes.T("Moyenne pondérée", "Weighted average", "المعدل الموزون")</div>
+                    <div class="kpi-value">@Model.MaMoyenneTexte</div>
+                    <div class="kpi-meta">@Model.AnneeScolaire</div>
                 </div>
             </div>
             <div class="col-6 col-md-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <div class="text-muted small">Modules inscrits</div>
-                        <div class="fs-4 fw-bold text-primary">@Model.MesModulesAnnee</div>
-                    </div>
+                <div class="kpi-card h-100">
+                    <div class="kpi-label mb-2">@Textes.T("Modules / Cours", "Modules", "الوحدات")</div>
+                    <div class="kpi-value">@Model.MesModulesAnnee</div>
+                    <div class="kpi-meta">@Textes.T("Inscrits cette année", "Enrolled this year", "المسجلة هذه السنة")</div>
                 </div>
             </div>
             <div class="col-6 col-md-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <div class="text-muted small">Absences (A / J)</div>
-                        <div class="fs-4 fw-bold text-primary">@Model.MesAbsencesNonJustifiees / @Model.MesAbsencesJustifiees</div>
-                    </div>
+                <div class="kpi-card h-100">
+                    <div class="kpi-label mb-2">@Textes.T("Absences (A / J)", "Absences (A / J)", "الغيابات (A / J)")</div>
+                    <div class="kpi-value">@Model.MesAbsencesNonJustifiees / @Model.MesAbsencesJustifiees</div>
+                    <div class="kpi-meta">@Textes.T("Non justifiées / Justifiées", "Unexcused / Excused", "غير مبررة / مبررة")</div>
                 </div>
             </div>
-        </div>
-
-        <div class="d-flex flex-wrap justify-content-center gap-3">
-            <a class="btn btn-primary btn-lg px-4" asp-controller="MonDossier" asp-action="Index">
-                @MenuEtudiant["Mine"]
-            </a>
-            <a class="btn btn-outline-primary btn-lg px-4" asp-controller="MonDossier" asp-action="Bulletin">
-                Télécharger le bulletin PDF
-            </a>
         </div>
     }
     else
     {
-        <h1 class="display-5 fw-bold text-primary mb-3">Bienvenue dans Portail</h1>
-        <p class="lead text-muted mb-4">Plateforme de gestion scolaire</p>
-        <a class="btn btn-primary btn-lg px-5" asp-controller="Account" asp-action="Login">@Localizer["Login"]</a>
+        <div class="row justify-content-center w-100">
+            <div class="col-md-8 col-lg-6">
+                <section class="dash-hero text-center">
+                    <div class="dash-eyebrow justify-content-center">
+                        <span class="dash-dot"></span>
+                        @Textes.T("PORTAIL SCOLAIRE EMSI", "EMSI SCHOOL PORTAL", "بوابة EMSI المدرسية")
+                    </div>
+                    <h1 class="dash-hero-title mb-3">@Textes.T("Bienvenue dans Portail", "Welcome to Portail", "مرحباً بكم في البوابة")</h1>
+                    <p class="dash-hero-sub mb-4">@Textes.T("Plateforme de gestion scolaire : étudiants, enseignants, filières, notes et absences.", "School management platform.", "منصة تدبير مدرسي متكاملة.")</p>
+                    <a class="btn btn-dash-accent btn-lg px-5" asp-controller="Account" asp-action="Login">@Localizer["Login"]</a>
+                </section>
+            </div>
+        </div>
     }
 </div>

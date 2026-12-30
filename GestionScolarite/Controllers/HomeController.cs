@@ -9,7 +9,8 @@ namespace GestionScolarite.Controllers;
 
 public class HomeController(
     ScolariteContext db,
-    UserManager<ApplicationUser> users) : Controller
+    UserManager<ApplicationUser> users,
+    RoleManager<IdentityRole> roles) : Controller
 {
     public async Task<IActionResult> Index()
     {
@@ -19,6 +20,22 @@ public class HomeController(
         var compte = await users.GetUserAsync(User);
         if (compte == null || !compte.EstActif)
             return View(new HomeDashboardViewModel());
+
+        if (User.IsInRole("Admin"))
+        {
+            bool needSeed = !await db.Etudiants.AnyAsync() || !await db.InscriptionModules.AnyAsync();
+            if (needSeed)
+            {
+                var (_, msg) = await TestDataSeeder.SeedAsync(db, users, roles, force: true);
+                ViewData["AutoSeed"] = msg;
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(TestDataSeeder.LastStatus))
+        {
+            ViewData["SeedStatus"] = TestDataSeeder.LastStatus;
+            TestDataSeeder.LastStatus = "";
+        }
 
         var annee = InscriptionService.Annee;
         var nom = $"{compte.Prenom} {compte.Nom}".Trim();
@@ -30,10 +47,26 @@ public class HomeController(
                 .Select(i => i.InscriptionId)
                 .ToListAsync();
 
-            var absA = inscriptionsAnnee.Count == 0
+            int presP = 0, absA = 0, absJ = 0;
+            if (inscriptionsAnnee.Count > 0)
+            {
+                var etats = await db.PresencesSuivi.AsNoTracking()
+                    .Where(p => inscriptionsAnnee.Contains(p.InscriptionId))
+                    .GroupBy(p => p.Etat)
+                    .Select(g => new { Etat = g.Key, Count = g.Count() })
+                    .ToListAsync();
+
+                presP = etats.FirstOrDefault(x => x.Etat == "P")?.Count ?? 0;
+                absA = etats.FirstOrDefault(x => x.Etat == "A")?.Count ?? 0;
+                absJ = etats.FirstOrDefault(x => x.Etat == "J")?.Count ?? 0;
+            }
+
+            var modulesNotes = await db.InscriptionModules.AsNoTracking()
+                .CountAsync(i => i.AnneeUniversitaire == annee && i.Note != null);
+
+            decimal taux = inscriptionsAnnee.Count == 0
                 ? 0
-                : await db.PresencesSuivi.AsNoTracking()
-                    .CountAsync(p => p.Etat == "A" && inscriptionsAnnee.Contains(p.InscriptionId));
+                : Math.Round(100m * modulesNotes / inscriptionsAnnee.Count, 0);
 
             return View(new HomeDashboardViewModel
             {
@@ -45,9 +78,11 @@ public class HomeController(
                 TotalFilieres = await db.Filieres.CountAsync(),
                 TotalModules = await db.Modules.CountAsync(),
                 InscriptionsAnnee = inscriptionsAnnee.Count,
-                ModulesNotesAnnee = await db.InscriptionModules.AsNoTracking()
-                    .CountAsync(i => i.AnneeUniversitaire == annee && i.Note != null),
-                AbsencesNonJustifieesAnnee = absA
+                ModulesNotesAnnee = modulesNotes,
+                AbsencesNonJustifieesAnnee = absA,
+                AbsencesJustifieesAnnee = absJ,
+                PresencesAnnee = presP,
+                TauxEvaluation = taux
             });
         }
 
@@ -57,35 +92,16 @@ public class HomeController(
                 .Include(e => e.EnseignantModules)
                 .FirstOrDefaultAsync(e => e.UserId == compte.Id);
 
-            int nbModules = 0;
-            int nbEtudiants = 0;
-
+            int nbModules = 0, nbEtudiants = 0;
             if (enseignant != null)
             {
-                var moduleIds = enseignant.EnseignantModules
-                    .Where(em => EF.Property<string>(em, "AnneeUniversitaire") == annee)
-                    .Select(em => em.ModuleId)
-                    .Distinct()
-                    .ToList();
-
-                // Fallback si la propriété d'année n'est pas mappée ainsi
-                if (moduleIds.Count == 0 && enseignant.EnseignantModules.Count > 0)
-                {
-                    moduleIds = enseignant.EnseignantModules
-                        .Select(em => em.ModuleId)
-                        .Distinct()
-                        .ToList();
-                }
-
+                var moduleIds = enseignant.EnseignantModules.Select(em => em.ModuleId).Distinct().ToList();
                 nbModules = moduleIds.Count;
-
                 if (moduleIds.Count > 0)
                 {
                     nbEtudiants = await db.InscriptionModules.AsNoTracking()
                         .Where(i => i.AnneeUniversitaire == annee && moduleIds.Contains(i.ModuleId))
-                        .Select(i => i.EtudiantId)
-                        .Distinct()
-                        .CountAsync();
+                        .Select(i => i.EtudiantId).Distinct().CountAsync();
                 }
             }
 
@@ -114,9 +130,8 @@ public class HomeController(
                 .ToListAsync();
 
             var ids = lignes.Select(l => l.InscriptionId).ToList();
-
             var absences = ids.Count == 0
-                ? []
+                ? new List<SuiviPresence>()
                 : await db.PresencesSuivi.AsNoTracking()
                     .Where(p => ids.Contains(p.InscriptionId) && (p.Etat == "A" || p.Etat == "J"))
                     .ToListAsync();

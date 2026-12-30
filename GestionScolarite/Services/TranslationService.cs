@@ -10,84 +10,70 @@ public class TranslationService
 {
     private readonly ScolariteContext _context;
 
-    // AJOUTÉ : injection du contexte de la base de données.
     public TranslationService(ScolariteContext context)
     {
         _context = context;
     }
 
-    // AJOUTÉ : récupérer la langue sélectionnée.
-    // fr-FR, en-US ou ar-MA.
-    public string GetCurrentLanguage()
+    private static string GetCurrentLanguage()
     {
-        return CultureInfo.CurrentUICulture.Name;
+        var culture = CultureInfo.CurrentUICulture.Name;
+        return string.IsNullOrWhiteSpace(culture) ? "fr-FR" : culture;
     }
 
-    // AJOUTÉ : récupérer les traductions des filières.
-    public async Task<Dictionary<int, string>> GetFilieresAsync()
+    public async Task TraduireModulesAsync(IEnumerable<Module> modules)
     {
+        if (modules == null) return;
+
+        var liste = modules.ToList();
+        if (liste.Count == 0) return;
+
         var langue = GetCurrentLanguage();
+        var ids = liste.Select(m => m.ModuleId).Distinct().ToList();
 
-        return await _context.FiliereTraductions
+        var traductions = await _context.ModuleTraductions
             .AsNoTracking()
-            .Where(t => t.Langue == langue)
-            .ToDictionaryAsync(
-                t => t.FiliereId,
-                t => t.Nom
-            );
-    }
+            .Where(t => ids.Contains(t.ModuleId) && t.Langue == langue)
+            .ToDictionaryAsync(t => t.ModuleId, t => t.Intitule);
 
-    // AJOUTÉ : récupérer les traductions des modules.
-    public async Task<Dictionary<int, string>> GetModulesAsync()
-    {
-        var langue = GetCurrentLanguage();
-
-        return await _context.ModuleTraductions
-            .AsNoTracking()
-            .Where(t => t.Langue == langue)
-            .ToDictionaryAsync(
-                t => t.ModuleId,
-                t => t.Intitule
-            );
-    }
-
-    // AJOUTÉ : traduire les filières destinées à l'affichage.
-    public async Task TraduireFilieresAsync(
-        IEnumerable<Filiere> filieres)
-    {
-        var traductions = await GetFilieresAsync();
-
-        foreach (var filiere in filieres)
+        foreach (var m in liste)
         {
-            if (traductions.TryGetValue(
-                filiere.FiliereId, out var nomTraduit)
-                && !string.IsNullOrWhiteSpace(nomTraduit))
-            {
-                filiere.Nom = nomTraduit;
-            }
+            if (traductions.TryGetValue(m.ModuleId, out var intitule) && !string.IsNullOrWhiteSpace(intitule))
+                m.Intitule = intitule;
+        }
+
+        var filieres = liste
+            .Where(m => m.Filiere != null)
+            .Select(m => m.Filiere)
+            .DistinctBy(f => f.FiliereId)
+            .ToList();
+
+        if (filieres.Count > 0)
+        {
+            await TraduireFilieresAsync(filieres);
         }
     }
 
-    // AJOUTÉ : traduire les modules et leurs filières.
-    public async Task TraduireModulesAsync(
-        IEnumerable<Module> modules)
+    public async Task TraduireFilieresAsync(IEnumerable<Filiere> filieres)
     {
-        var traductions = await GetModulesAsync();
+        if (filieres == null) return;
 
-        foreach (var module in modules)
+        var liste = filieres.Where(f => f != null).ToList();
+        if (liste.Count == 0) return;
+
+        var langue = GetCurrentLanguage();
+        var ids = liste.Select(f => f.FiliereId).Distinct().ToList();
+
+        var traductions = await _context.FiliereTraductions
+            .AsNoTracking()
+            .Where(t => ids.Contains(t.FiliereId) && t.Langue == langue)
+            .ToDictionaryAsync(t => t.FiliereId, t => t.Nom);
+
+        foreach (var f in liste)
         {
-            if (traductions.TryGetValue(
-                module.ModuleId, out var intituleTraduit)
-                && !string.IsNullOrWhiteSpace(intituleTraduit))
-            {
-                module.Intitule = intituleTraduit;
-            }
+            if (traductions.TryGetValue(f.FiliereId, out var nom) && !string.IsNullOrWhiteSpace(nom))
+                f.Nom = nom;
         }
-
-        // Traduire également les noms des filières.
-        await TraduireFilieresAsync(
-            modules.Select(m => m.Filiere)
-        );
     }
 
     // AJOUTÉ : traduire les listes déroulantes.
@@ -102,9 +88,6 @@ public class TranslationService
             .Select(f => new
             {
                 f.FiliereId,
-
-                // Utiliser le nom original si la traduction
-                // est absente ou vide.
                 Nom = f.FiliereTraductions
                     .Where(t => t.Langue == langue
                         && t.Nom.Trim() != "")

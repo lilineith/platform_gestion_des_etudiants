@@ -1,0 +1,80 @@
+@model GestionScolarite.Models.MesAbsencesViewModel
+@using GestionScolarite.Services
+@{
+    ViewData["Title"] = Textes.T("Mes absences", "My absences", "غياباتي");
+    ViewData["WideMain"] = true;
+}
+
+<div class="dash-wrap">
+    <section class="dash-hero mb-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <div>
+                <div class="dash-eyebrow">
+                    <span class="dash-dot"></span>
+                    @Textes.T("SUIVI DES ABSENCES", "ATTENDANCE", "متابعة الغيابات") • @Model.Annee
+                </div>
+                <h1 class="dash-hero-title mb-1">@Model.Nom</h1>
+                <p class="dash-hero-sub mb-0">
+                    @Textes.T("Non justifiées :", "Unexcused:", "غير مبررة:") <strong>@Model.TotalNonJustifiees</strong>
+                    · @Textes.T("Justifiées :", "Excused:", "مبررة:") <strong>@Model.TotalJustifiees</strong>
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <form method="get" class="d-flex align-items-center gap-2">
+                    <label for="annee" class="form-label mb-0 text-white">@Textes.T("Année", "Year", "السنة")</label>
+                    <select id="annee" name="annee" class="form-select" onchange="this.form.submit()">
+                        @foreach (var a in Model.Annees)
+                        {
+                            <option value="@a" selected="@(a == Model.Annee ? "selected" : null)">@a</option>
+                        }
+                    </select>
+                </form>
+                <a class="btn btn-dash-accent" asp-action="Index" asp-route-annee="@Model.Annee">
+                    @Textes.T("Mon dossier", "My record", "ملفي")
+                </a>
+                <a class="btn btn-dash-ghost" asp-action="Bulletin" asp-route-annee="@Model.Annee">
+                    @Textes.T("Bulletin PDF", "PDF Report", "كشف PDF")
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>@Textes.T("Module", "Module", "الوحدة")</th>
+                    <th>@Textes.T("Séance", "Session", "الحصة")</th>
+                    <th class="text-center">@Textes.T("État", "Status", "الحالة")</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var a in Model.Absences)
+            {
+                <tr>
+                    <td><strong>@a.ModuleIntitule</strong></td>
+                    <td>@a.Seance.ToString("dddd dd MMMM yyyy HH:mm")</td>
+                    <td class="text-center">
+                        @if (a.Etat == "J")
+                        {
+                            <span class="badge bg-warning text-dark">@Textes.T("Justifiée", "Excused", "مبررة")</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">@Textes.T("Non justifiée", "Unexcused", "غير مبررة")</span>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (!Model.Absences.Any())
+            {
+                <tr>
+                    <td colspan="3" class="text-center text-muted">
+                        @Textes.T("Aucune absence enregistrée pour cette année.", "No absence recorded for this year.", "لا توجد غيابات مسجلة لهذه السنة.")
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

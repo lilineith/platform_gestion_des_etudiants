@@ -23,6 +23,18 @@ public class LigneDossierViewModel
 
 public class AbsenceViewModel
 {
+    public string ModuleIntitule { get; set; } = "";
     public DateTime Seance { get; set; }
     public string Etat { get; set; } = "";
+}
+
+public class MesAbsencesViewModel
+{
+    public string Nom { get; set; } = "";
+    public string Annee { get; set; } = "";
+    public List<string> Annees { get; set; } = new();
+    public List<AbsenceViewModel> Absences { get; set; } = new();
+
+    public int TotalNonJustifiees => Absences.Count(a => a.Etat == "A");
+    public int TotalJustifiees => Absences.Count(a => a.Etat == "J");
 }
